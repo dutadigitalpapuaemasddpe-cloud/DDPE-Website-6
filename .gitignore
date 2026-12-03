@@ -19,3 +19,5 @@ pinegrow.json
 coverage/
 .vscode/settings.json
 *.orig
+# Catatan kerja internal: hanya disimpan lokal
+docs/CLAUDE-HANDOFF.md
