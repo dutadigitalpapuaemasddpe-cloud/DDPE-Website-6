@@ -1,0 +1,5 @@
+# Folder internal: tidak disajikan oleh website (garis miring di depan = hanya folder di akar repo).
+/docs
+/supabase
+/test
+/scripts
