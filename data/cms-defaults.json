@@ -80,12 +80,49 @@
       {
         "id": "section-3",
         "title": "Prinsip yang membentuk langkah kami.",
-        "text": "Nilai kerja\n\nProgram sebelum seremoni Kegiatan perlu memiliki tujuan, penerima manfaat, dan alasan yang jelas sebelum pelaksanaannya diumumkan.\n\nKegiatan perlu memiliki tujuan, penerima manfaat, dan alasan yang jelas sebelum pelaksanaannya diumumkan.\n\nKualitas dan pembelajaran sebelum jumlah Keberhasilan dilihat dari proses, manfaat, dan hal yang dapat diperbaiki, bukan hanya banyaknya peserta atau kegiatan.\n\nKeberhasilan dilihat dari proses, manfaat, dan hal yang dapat diperbaiki, bukan hanya banyaknya peserta atau kegiatan.\n\nIntegritas dan tanggung jawab Setiap kontribusi dilakukan secara jujur, menghormati pihak yang terlibat, dan dievaluasi dengan terbuka.\n\nSetiap kontribusi dilakukan secara jujur, menghormati pihak yang terlibat, dan dievaluasi dengan terbuka.\n\nFondasi sebelum perluasan Sistem kerja, pembagian peran, dan kesiapan program diperkuat agar pengembangan dapat dilakukan secara bertahap.\n\nSistem kerja, pembagian peran, dan kesiapan program diperkuat agar pengembangan dapat dilakukan secara bertahap.",
+        "text": "Nilai kerja",
         "image": "",
         "alt": "",
         "button": "",
         "href": "",
-        "cards": []
+        "cards": [
+          {
+            "id": "item-1",
+            "title": "Program sebelum seremoni",
+            "text": "Kegiatan perlu memiliki tujuan, penerima manfaat, dan alasan yang jelas sebelum pelaksanaannya diumumkan.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          },
+          {
+            "id": "item-2",
+            "title": "Kualitas dan pembelajaran sebelum jumlah",
+            "text": "Keberhasilan dilihat dari proses, manfaat, dan hal yang dapat diperbaiki, bukan hanya banyaknya peserta atau kegiatan.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          },
+          {
+            "id": "item-3",
+            "title": "Integritas dan tanggung jawab",
+            "text": "Setiap kontribusi dilakukan secara jujur, menghormati pihak yang terlibat, dan dievaluasi dengan terbuka.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          },
+          {
+            "id": "item-4",
+            "title": "Fondasi sebelum perluasan",
+            "text": "Sistem kerja, pembagian peran, dan kesiapan program diperkuat agar pengembangan dapat dilakukan secara bertahap.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          }
+        ]
       },
       {
         "id": "section-4",
@@ -536,12 +573,49 @@
       {
         "id": "section-2",
         "title": "Persiapkan rencana dengan informasi yang tepat.",
-        "text": "Sebelum hadir\n\nPastikan Anda membaca rincian kegiatan, bukan hanya tanggal pada agenda. Jadwal tidak otomatis menyatakan kegiatan terbuka untuk umum atau menerima relawan.\n\nPeriksa ketentuan peserta Rujuk informasi pengelola mengenai keikutsertaan, kebutuhan persiapan, dan cara konfirmasi.\n\nRujuk informasi pengelola mengenai keikutsertaan, kebutuhan persiapan, dan cara konfirmasi.\n\nPastikan titik lokasi Nama wilayah belum menggantikan rincian lokasi kegiatan. Konfirmasikan sebelum merencanakan perjalanan.\n\nNama wilayah belum menggantikan rincian lokasi kegiatan. Konfirmasikan sebelum merencanakan perjalanan.\n\nIkuti pembaruan pengelola Periksa perubahan yang disahkan pengelola sebelum membuat komitmen perjalanan atau kehadiran.\n\nPeriksa perubahan yang disahkan pengelola sebelum membuat komitmen perjalanan atau kehadiran.\n\nTanyakan informasi yang belum tersedia Hubungi DDPE untuk pertanyaan umum tanpa mengirimkan data sensitif.\n\nHubungi DDPE untuk pertanyaan umum tanpa mengirimkan data sensitif.",
+        "text": "Sebelum hadir\n\nPastikan Anda membaca rincian kegiatan, bukan hanya tanggal pada agenda. Jadwal tidak otomatis menyatakan kegiatan terbuka untuk umum atau menerima relawan.",
         "image": "",
         "alt": "",
         "button": "Tanyakan informasi kegiatan →",
         "href": "kontak.html",
-        "cards": []
+        "cards": [
+          {
+            "id": "item-1",
+            "title": "Periksa ketentuan peserta",
+            "text": "Rujuk informasi pengelola mengenai keikutsertaan, kebutuhan persiapan, dan cara konfirmasi.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          },
+          {
+            "id": "item-2",
+            "title": "Pastikan titik lokasi",
+            "text": "Nama wilayah belum menggantikan rincian lokasi kegiatan. Konfirmasikan sebelum merencanakan perjalanan.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          },
+          {
+            "id": "item-3",
+            "title": "Ikuti pembaruan pengelola",
+            "text": "Periksa perubahan yang disahkan pengelola sebelum membuat komitmen perjalanan atau kehadiran.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          },
+          {
+            "id": "item-4",
+            "title": "Tanyakan informasi yang belum tersedia",
+            "text": "Hubungi DDPE untuk pertanyaan umum tanpa mengirimkan data sensitif.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          }
+        ]
       }
     ]
   },
@@ -698,12 +772,40 @@
       {
         "id": "section-4",
         "title": "Dari memahami menuju berbagi",
-        "text": "Kenali situasi Mulai dari pertanyaan yang ditemui dalam kehidupan digital: sumber informasi, keamanan akun, atau pemanfaatan alat belajar.\n\nMulai dari pertanyaan yang ditemui dalam kehidupan digital: sumber informasi, keamanan akun, atau pemanfaatan alat belajar.\n\nPeriksa dan diskusikan Bandingkan informasi, pertimbangkan konteks, dan diskusikan alasan di balik pilihan yang diambil.\n\nBandingkan informasi, pertimbangkan konteks, dan diskusikan alasan di balik pilihan yang diambil.\n\nTerapkan dan refleksikan Gunakan pengetahuan dalam kebiasaan sehari-hari, lalu bagikan pembelajaran sesuai kebutuhan lingkungan. Ini merupakan gambaran pendekatan, bukan jadwal pelatihan yang telah ditetapkan.\n\nGunakan pengetahuan dalam kebiasaan sehari-hari, lalu bagikan pembelajaran sesuai kebutuhan lingkungan. Ini merupakan gambaran pendekatan, bukan jadwal pelatihan yang telah ditetapkan.",
+        "text": "",
         "image": "",
         "alt": "",
         "button": "",
         "href": "",
-        "cards": []
+        "cards": [
+          {
+            "id": "item-1",
+            "title": "Kenali situasi",
+            "text": "Mulai dari pertanyaan yang ditemui dalam kehidupan digital: sumber informasi, keamanan akun, atau pemanfaatan alat belajar.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          },
+          {
+            "id": "item-2",
+            "title": "Periksa dan diskusikan",
+            "text": "Bandingkan informasi, pertimbangkan konteks, dan diskusikan alasan di balik pilihan yang diambil.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          },
+          {
+            "id": "item-3",
+            "title": "Terapkan dan refleksikan",
+            "text": "Gunakan pengetahuan dalam kebiasaan sehari-hari, lalu bagikan pembelajaran sesuai kebutuhan lingkungan. Ini merupakan gambaran pendekatan, bukan jadwal pelatihan yang telah ditetapkan.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          }
+        ]
       },
       {
         "id": "section-5",
@@ -783,12 +885,49 @@
       {
         "id": "section-3",
         "title": "Siklus pengembangan gagasan",
-        "text": "Amati kebutuhan Dengarkan pengalaman pihak yang menghadapi persoalan. Pisahkan kebutuhan pengguna dari asumsi tim.\n\nDengarkan pengalaman pihak yang menghadapi persoalan. Pisahkan kebutuhan pengguna dari asumsi tim.\n\nRumuskan gagasan Tentukan persoalan yang ingin dijawab dan manfaat yang diharapkan sebelum memilih alat atau platform.\n\nTentukan persoalan yang ingin dijawab dan manfaat yang diharapkan sebelum memilih alat atau platform.\n\nBuat dan uji Wujudkan gagasan sebagai karya atau prototipe sederhana. Gunakan masukan untuk memeriksa kegunaan dan keterbatasannya.\n\nWujudkan gagasan sebagai karya atau prototipe sederhana. Gunakan masukan untuk memeriksa kegunaan dan keterbatasannya.\n\nPerbaiki bersama Catat hasil pembelajaran dan sesuaikan pendekatan. Siklus ini menjelaskan arah belajar, bukan klaim adanya proyek yang telah selesai.\n\nCatat hasil pembelajaran dan sesuaikan pendekatan. Siklus ini menjelaskan arah belajar, bukan klaim adanya proyek yang telah selesai.",
+        "text": "",
         "image": "",
         "alt": "",
         "button": "",
         "href": "",
-        "cards": []
+        "cards": [
+          {
+            "id": "item-1",
+            "title": "Amati kebutuhan",
+            "text": "Dengarkan pengalaman pihak yang menghadapi persoalan. Pisahkan kebutuhan pengguna dari asumsi tim.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          },
+          {
+            "id": "item-2",
+            "title": "Rumuskan gagasan",
+            "text": "Tentukan persoalan yang ingin dijawab dan manfaat yang diharapkan sebelum memilih alat atau platform.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          },
+          {
+            "id": "item-3",
+            "title": "Buat dan uji",
+            "text": "Wujudkan gagasan sebagai karya atau prototipe sederhana. Gunakan masukan untuk memeriksa kegunaan dan keterbatasannya.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          },
+          {
+            "id": "item-4",
+            "title": "Perbaiki bersama",
+            "text": "Catat hasil pembelajaran dan sesuaikan pendekatan. Siklus ini menjelaskan arah belajar, bukan klaim adanya proyek yang telah selesai.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          }
+        ]
       },
       {
         "id": "section-4",
@@ -888,12 +1027,40 @@
       {
         "id": "section-4",
         "title": "Memahami proses sebelum mengambil peran",
-        "text": "Pemahaman konteks Komunikasi dan survei membantu tim memahami kebutuhan serta sumber daya setempat.\n\nKomunikasi dan survei membantu tim memahami kebutuhan serta sumber daya setempat.\n\nPersiapan bersama Bentuk kegiatan, pembagian tanggung jawab, dan kebutuhan dukungan perlu disepakati sebelum pelaksanaan.\n\nBentuk kegiatan, pembagian tanggung jawab, dan kebutuhan dukungan perlu disepakati sebelum pelaksanaan.\n\nPelaksanaan dan refleksi Pelaksanaan mengikuti informasi resmi. Dokumentasi dan evaluasi diperlukan untuk menilai proses serta tindak lanjut; tahap ini bukan keterangan bahwa kegiatan telah selesai.\n\nPelaksanaan mengikuti informasi resmi. Dokumentasi dan evaluasi diperlukan untuk menilai proses serta tindak lanjut; tahap ini bukan keterangan bahwa kegiatan telah selesai.",
+        "text": "",
         "image": "",
         "alt": "",
         "button": "",
         "href": "",
-        "cards": []
+        "cards": [
+          {
+            "id": "item-1",
+            "title": "Pemahaman konteks",
+            "text": "Komunikasi dan survei membantu tim memahami kebutuhan serta sumber daya setempat.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          },
+          {
+            "id": "item-2",
+            "title": "Persiapan bersama",
+            "text": "Bentuk kegiatan, pembagian tanggung jawab, dan kebutuhan dukungan perlu disepakati sebelum pelaksanaan.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          },
+          {
+            "id": "item-3",
+            "title": "Pelaksanaan dan refleksi",
+            "text": "Pelaksanaan mengikuti informasi resmi. Dokumentasi dan evaluasi diperlukan untuk menilai proses serta tindak lanjut; tahap ini bukan keterangan bahwa kegiatan telah selesai.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          }
+        ]
       },
       {
         "id": "section-5",
@@ -982,12 +1149,49 @@
       {
         "id": "section-3",
         "title": "Sebelum menjadi relawan",
-        "text": "Kenali program Baca tujuan, lokasi, waktu, dan kebutuhan peran. Jangan menyamakan kesempatan umum dengan pendaftaran AMEX.\n\nBaca tujuan, lokasi, waktu, dan kebutuhan peran. Jangan menyamakan kesempatan umum dengan pendaftaran AMEX.\n\nPeriksa kesempatan Pastikan rekrutmen tercantum di sistem dan baca persyaratan angkatannya.\n\nPastikan rekrutmen tercantum di sistem dan baca persyaratan angkatannya.\n\nIsi formulir resmi Gunakan tombol pendaftaran untuk kesempatan yang terbuka. Simpan nomor referensi setelah pengiriman berhasil.\n\nGunakan tombol pendaftaran untuk kesempatan yang terbuka. Simpan nomor referensi setelah pengiriman berhasil.\n\nIkuti informasi lanjutan Pengiriman formulir adalah penyampaian minat dan belum merupakan pengumuman diterima.\n\nPengiriman formulir adalah penyampaian minat dan belum merupakan pengumuman diterima.",
+        "text": "",
         "image": "",
         "alt": "",
         "button": "",
         "href": "",
-        "cards": []
+        "cards": [
+          {
+            "id": "item-1",
+            "title": "Kenali program",
+            "text": "Baca tujuan, lokasi, waktu, dan kebutuhan peran. Jangan menyamakan kesempatan umum dengan pendaftaran AMEX.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          },
+          {
+            "id": "item-2",
+            "title": "Periksa kesempatan",
+            "text": "Pastikan rekrutmen tercantum di sistem dan baca persyaratan angkatannya.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          },
+          {
+            "id": "item-3",
+            "title": "Isi formulir resmi",
+            "text": "Gunakan tombol pendaftaran untuk kesempatan yang terbuka. Simpan nomor referensi setelah pengiriman berhasil.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          },
+          {
+            "id": "item-4",
+            "title": "Ikuti informasi lanjutan",
+            "text": "Pengiriman formulir adalah penyampaian minat dan belum merupakan pengumuman diterima.",
+            "image": "",
+            "alt": "",
+            "button": "",
+            "href": ""
+          }
+        ]
       },
       {
         "id": "section-4",

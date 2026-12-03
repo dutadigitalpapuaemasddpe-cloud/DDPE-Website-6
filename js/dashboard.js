@@ -415,6 +415,11 @@
     if (!list.childElementCount) list.appendChild(node("p", "Belum ada periode pendaftaran."));
   }
 
+  // Label untuk kosakata status di database live.
+  var APPLICATION_STATUS = { submitted: "Baru", under_review: "Ditinjau", shortlisted: "Daftar pendek", waitlisted: "Cadangan", accepted: "Diterima", rejected: "Ditolak" };
+  var PARTNERSHIP_STATUS = { submitted: "Baru", under_review: "Ditinjau", contacted: "Sudah dihubungi", archived: "Ditutup" };
+  var COMMENT_STATUS = { approved: "Tampil di situs", rejected: "Belum ditampilkan" };
+
   function renderApplications(rows) {
     var list = document.getElementById("application-list");
     applicationRows = rows || [];
@@ -457,7 +462,7 @@
       var details = node("div", null, "site-admin-item-main");
       details.appendChild(node("strong", row.full_name + " · " + row.reference_code));
       if (recruitment) details.appendChild(node("p", recruitment.title));
-      details.appendChild(node("p", row.regency + ", " + row.province + " · " + row.activity + " · usia " + row.age + " · " + row.status));
+      details.appendChild(node("p", row.regency + ", " + row.province + " · " + row.activity + " · usia " + row.age + " · " + (APPLICATION_STATUS[row.status] || row.status)));
       details.appendChild(node("p", row.email + " · " + row.whatsapp));
       if (row.birth_date) details.appendChild(node("p", "Tanggal lahir: " + row.birth_date + " (usia dihitung saat mendaftar)"));
       if (row.is_minor) {
@@ -479,6 +484,7 @@
       var actions = node("div", null, "site-admin-actions");
       ["reviewing", "accepted", "rejected"].forEach(function (status) {
         if (["accepted", "rejected"].includes(row.status)) return;
+        if (status === "reviewing" && row.status === "under_review") return;
         var button = node("button", { reviewing: "Tandai ditinjau", accepted: "Terima", rejected: "Tolak" }[status], status === "accepted" ? "site-button site-button-primary" : "site-button site-button-outline");
         button.type = "button";
         button.addEventListener("click", async function () {
@@ -515,7 +521,7 @@
       var details = node("div", null, "site-admin-item-main");
       details.appendChild(node("strong", row.organization_name + " · " + row.reference_code));
       details.appendChild(node("p", row.contact_name + " · " + row.email + " · " + row.whatsapp));
-      details.appendChild(node("p", row.collaboration_type + " · " + row.status));
+      details.appendChild(node("p", row.collaboration_type + " · " + (PARTNERSHIP_STATUS[row.status] || row.status)));
       details.appendChild(node("p", row.message));
       var note = document.createElement("textarea");
       note.rows = 2;
@@ -526,6 +532,7 @@
       var actions = node("div", null, "site-admin-actions");
       ["reviewing", "closed"].forEach(function (status) {
         if (row.status === "closed" || row.status === "archived") return;
+        if (status === "reviewing" && row.status === "under_review") return;
         var button = node("button", status === "reviewing" ? "Tandai ditinjau" : "Tutup", status === "closed" ? "site-button site-button-outline" : "site-button site-button-primary");
         button.type = "button";
         button.addEventListener("click", async function () {
@@ -992,9 +999,9 @@
   const eventForm=document.getElementById('event-form');
   function resetEvent(){eventForm.reset();eventForm.elements.id.value='';eventForm.elements.version.value='';}
   document.getElementById('new-event').onclick=resetEvent;
-  function renderEvents(rows){const list=document.getElementById('event-list');list.replaceChildren();if(!rows.length)list.append(node('p','Belum ada kegiatan. Tambahkan melalui formulir.'));rows.forEach(row=>{const item=node('article',null,'site-admin-item');item.append(node('h3',row.title),node('p',row.date.slice(0,16).replace('T',' ')+' WIT · '+(row.status==='upcoming'?'Akan datang':'Terlaksana')));item.append(button('Edit',()=>{resetEvent();Object.keys(row).forEach(k=>{if(eventForm.elements[k] && k!=='upload')eventForm.elements[k].value=k==='date'?row[k].slice(0,16):row[k];});}),button('Hapus',async()=>{if(!confirm('Hapus kegiatan ini?'))return;try{await adminRequest('/api/admin',{method:'POST',body:{action:'delete_event',id:row.id,version:row.version}});await refreshView('events');}catch(err){setMessage(alert,err.message,'error');}}));list.append(item);});}
+  function renderEvents(rows){const list=document.getElementById('event-list');list.replaceChildren();if(!rows.length)list.append(node('p','Belum ada kegiatan. Tambahkan melalui formulir.'));rows.forEach(row=>{const item=node('article',null,'site-admin-item');item.append(node('h3',row.title),node('p',row.date.slice(0,16).replace('T',' ')+' WIT · '+(row.status!=='upcoming'?'Terlaksana':row.date.slice(0,10)<new Date(Date.now()+9*3600000).toISOString().slice(0,10)?'Tanggal sudah lewat · di situs publik tampil sebagai Terlaksana':'Akan datang')));item.append(button('Edit',()=>{resetEvent();Object.keys(row).forEach(k=>{if(eventForm.elements[k] && k!=='upload')eventForm.elements[k].value=k==='date'?row[k].slice(0,16):row[k];});}),button('Hapus',async()=>{if(!confirm('Hapus kegiatan ini?'))return;try{await adminRequest('/api/admin',{method:'POST',body:{action:'delete_event',id:row.id,version:row.version}});await refreshView('events');}catch(err){setMessage(alert,err.message,'error');}}));list.append(item);});}
   eventForm.onsubmit=async ev=>{ev.preventDefault();if(!eventForm.reportValidity())return;const b=eventForm.querySelector('[type=submit]');b.disabled=true;try{const data=Object.fromEntries(new FormData(eventForm));if(data.upload && data.upload.size)data.image=(await uploadImage(data.upload,data.alt)).url;delete data.upload;const version=data.version || null;delete data.version;data.id=data.id || 'event-'+crypto.randomUUID();data.date=data.date+'+09:00';await adminRequest('/api/admin',{method:'POST',body:{action:'save_event',event:data,version}});resetEvent();await refreshView('events');setMessage(document.getElementById('event-feedback'),'Kegiatan tersimpan dan tampil di halaman publik.','success');}catch(err){setMessage(document.getElementById('event-feedback'),err.message,'error');}finally{b.disabled=false;}};
-  function renderComments(rows){const host=document.getElementById('comment-list');host.replaceChildren();if(!rows.length)host.append(node('p','Belum ada komentar.'));rows.forEach(row=>{const item=node('article',null,'site-admin-item');item.append(node('strong',row.name+' · '+row.status),node('p',row.body));['approved','rejected'].forEach(status=>item.append(button(status==='approved'?'Tampilkan':'Sembunyikan',async()=>{try{await adminRequest('/api/admin',{method:'POST',body:{action:'moderate_comment',id:row.id,status}});await refreshView('comments');}catch(err){setMessage(alert,err.message,'error');}})));host.append(item);});}
+  function renderComments(rows){const host=document.getElementById('comment-list');host.replaceChildren();if(!rows.length)host.append(node('p','Belum ada komentar.'));rows.forEach(row=>{const item=node('article',null,'site-admin-item');item.append(node('strong',row.name+' · '+(COMMENT_STATUS[row.status]||row.status)),node('p',row.body));['approved','rejected'].filter(status=>status!==row.status).forEach(status=>item.append(button(status==='approved'?'Tampilkan':'Sembunyikan',async()=>{try{await adminRequest('/api/admin',{method:'POST',body:{action:'moderate_comment',id:row.id,status}});await refreshView('comments');}catch(err){setMessage(alert,err.message,'error');}})));host.append(item);});}
 
   let leadershipData={members:[]},leadershipVersion=null;
   const leadershipForm=document.getElementById('leadership-form'),leadershipFeedback=document.getElementById('leadership-feedback');

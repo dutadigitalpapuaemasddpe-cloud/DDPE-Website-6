@@ -14,6 +14,6 @@ module.exports=async function(req,res){
       if(parsed)pages[key]=parsed;
       else if(typeof value.title==='string'&&typeof value.intro==='string')pages[key]={title:value.title.slice(0,120),intro:value.intro.slice(0,700)};
     });
-    return send(res,200,{pages,events:events.map(cms.event).filter(Boolean),leadership:(await leadership.read()).leadership,partners:partnerData?partnerData.partners:null,partners_managed:partnerData?partnerData.managed:false});
+    return send(res,200,{pages,events:events.map(cms.event).filter(Boolean).map(e=>cms.publicEvent(e)),leadership:(await leadership.read()).leadership,partners:partnerData?partnerData.partners:null,partners_managed:partnerData?partnerData.managed:false});
   }catch(_){return send(res,503,{error:'public_content_unavailable'});}
 };

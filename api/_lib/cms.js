@@ -36,4 +36,10 @@ async function readPages(publicOnly){
   return pages;
 }
 async function readEvents(publicOnly){return (await rest('site_settings?setting_key=like.cms_event:*&select=value,updated_at'+(publicOnly?'&is_public=eq.true':''))).filter(r=>!r.value.deleted).map(r=>({...r.value,version:r.updated_at})).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));}
-module.exports={articleMeta,page,event,readPages,readEvents,write};
+// Status yang dilihat publik: kegiatan "upcoming" yang tanggalnya (WIT) sudah lewat ditampilkan sebagai terlaksana.
+// Data tersimpan tidak diubah.
+function publicEvent(e,now){
+  const today=new Date((now===undefined?Date.now():now)+9*3600*1000).toISOString().slice(0,10);
+  return e.status==='upcoming'&&e.date.slice(0,10)<today?{...e,status:'completed'}:e;
+}
+module.exports={articleMeta,page,event,publicEvent,readPages,readEvents,write};
