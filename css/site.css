@@ -549,6 +549,6 @@ body.site-home button { font: inherit; }
 .kami-node-ddpe strong, .kami-node-ddpe:hover strong { color: #fff !important; }
 .kami-node-ddpe span span { color: #d9cdf3 !important; }
 .kami-teks-pendek { display: none; }
-@media (max-width: 640px) { .kami-teks-panjang { display: none; } .kami-teks-pendek { display: inline; } .portal-location { min-width: 0; } }
+@media (max-width: 760px) { .kami-teks-panjang { display: none; } .kami-teks-pendek { display: inline; } .portal-location { min-width: 0; } }
 .kami-kartu-ddpe h3, .kami-kartu-ddpe p { color: #fff !important; }
 .kami-kartu-ddpe a { color: #f2d48a !important; }
