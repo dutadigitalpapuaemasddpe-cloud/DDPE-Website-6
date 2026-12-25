@@ -19,6 +19,7 @@
   <link href="css/interior.css" rel="stylesheet"/>
  <link href="css/ddpe-final.css" rel="stylesheet"/>
 <link href="css/ddpe-v8.css" rel="stylesheet"/>
+<link href="css/batch1-portal.css" rel="stylesheet"/>
 </head>
  <body class="site-home ddpe-interior">
   <a class="skip-link" href="#content">
@@ -378,6 +379,13 @@
      </div>
     </aside>
    </div>
+   <div class="b1-preview-banner" hidden="" id="preview-banner">
+    <div>
+     <strong>Mode Uji Coba / Testimoni Panitia (Pra-Rilis)</strong>
+     <p>Formulir publik dibuka otomatis pada <strong>Senin, 28 Desember 2026 pukul 00:00 WIT</strong>. Pengiriman di mode ini hanya simulasi untuk pengujian alur, Twibbon, dan Surat Izin Orang Tua.</p>
+    </div>
+    <span class="b1-pill">Preview Batch 1</span>
+   </div>
    <div aria-live="polite" class="site-form-notice" id="application-state" role="status">
     Memeriksa status pendaftaran…
    </div>
@@ -402,84 +410,191 @@
       </label>
       <input autocomplete="off" id="website" name="website" tabindex="-1"/>
      </div>
-     <div class="site-form-grid">
-      <label>
-       Nama lengkap
-       <input autocomplete="name" maxlength="120" name="full_name" required=""/>
-      </label>
-      <label>
-       Email
-       <input autocomplete="email" maxlength="254" name="email" required="" type="email"/>
-      </label>
-      <label>
-       WhatsApp
-       <input autocomplete="tel" inputmode="tel" maxlength="32" name="whatsapp" required="" type="tel"/>
-      </label>
-      <label>
-       Kabupaten/kota domisili
-       <input autocomplete="address-level2" maxlength="100" name="regency" required=""/>
-      </label>
-      <label>
-       Provinsi domisili
-       <input autocomplete="address-level1" maxlength="100" name="province" required=""/>
-      </label>
-      <label>
-       Tanggal lahir
-       <input name="birth_date" required="" type="date" min="1900-01-01" id="birth-date" autocomplete="bday"/>
-       <small id="age-hint">Usia dihitung dari tanggal lahir pada hari pendaftaran (WIT).</small>
-      </label>
-      <label>
-       Aktivitas saat ini
-       <select name="activity" required="">
-        <option value="">
-         Pilih aktivitas
-        </option>
-        <option value="pelajar">
-         Pelajar
-        </option>
-        <option value="mahasiswa">
-         Mahasiswa
-        </option>
-        <option value="bekerja">
-         Bekerja
-        </option>
-        <option value="lainnya">
-         Lainnya
-        </option>
-       </select>
-      </label>
-      <label class="site-form-wide">
-       Minat yang ingin dikembangkan
-       <textarea maxlength="1000" name="interests" required="" rows="3"></textarea>
-      </label>
-      <label class="site-form-wide">
-       Motivasi mengikuti kesempatan ini
-       <textarea maxlength="4000" minlength="20" name="motivation" required="" rows="5"></textarea>
-      </label>
-      <label class="site-form-wide">
-       Ketersediaan mengikuti jadwal
-       <textarea maxlength="1500" name="availability" required="" rows="3"></textarea>
-      </label>
-      <label class="site-form-wide">
-       Keterampilan (opsional)
-       <textarea maxlength="2000" name="skills" rows="2"></textarea>
-      </label>
-      <label class="site-form-wide">
-       Pengalaman relevan (opsional)
-       <textarea maxlength="3000" name="experience" rows="2"></textarea>
+
+     <!-- STEP 1: FOLLOW INSTAGRAM & BUKTI FOLLOW -->
+     <div class="b1-step-card" hidden="" id="batch1-ig-step">
+      <div class="b1-step-header">
+       <span class="b1-step-num">1</span>
+       <div>
+        <h3>Follow Akun Instagram Resmi DDPE</h3>
+        <p>Wajib follow ketiga akun resmi berikut lalu unggah tangkapan layar (screenshot) bukti follow.</p>
+       </div>
+      </div>
+      <div class="b1-ig-grid">
+       <div class="b1-ig-card">
+        <strong>@ddpe.id</strong>
+        <small>Akun Utama Duta Digital Papua Emas</small>
+        <a class="b1-ig-btn" href="https://instagram.com/ddpe.id" rel="noopener" target="_blank">Follow @ddpe.id ↗</a>
+       </div>
+       <div class="b1-ig-card">
+        <strong>@dldpe.id</strong>
+        <small>Pilar Duta Literasi Digital Papua Emas</small>
+        <a class="b1-ig-btn" href="https://instagram.com/dldpe.id" rel="noopener" target="_blank">Follow @dldpe.id ↗</a>
+       </div>
+       <div class="b1-ig-card">
+        <strong>@didpe.id</strong>
+        <small>Pilar Duta Inovasi Digital Papua Emas</small>
+        <a class="b1-ig-btn" href="https://instagram.com/didpe.id" rel="noopener" target="_blank">Follow @didpe.id ↗</a>
+       </div>
+      </div>
+      <div class="site-form-grid">
+       <label>
+        Username Instagram Anda
+        <input autocomplete="off" id="instagram-username" maxlength="80" name="instagram_username" placeholder="@username_kamu"/>
+       </label>
+       <label>
+        Asal Sekolah / Kampus / Instansi / Komunitas
+        <input autocomplete="organization" id="school-institution" maxlength="160" name="school_or_institution" placeholder="Contoh: SMA N 1 Mimika / Universitas Cenderawasih"/>
+       </label>
+      </div>
+      <div class="b1-upload-box">
+       <label for="follow-proof-input" style="font-weight:700;display:block;margin-bottom:0.35rem;">
+        Unggah Screenshot Bukti Follow (@ddpe.id, @dldpe.id, @didpe.id)
+       </label>
+       <p style="margin:0 0 0.65rem;font-size:0.84rem;color:#5b4d78;">Format JPG/PNG/WebP. Boleh berupa 1 gambar kolase atau screenshot bukti follow akun resmi DDPE.</p>
+       <input accept="image/jpeg,image/png,image/webp" id="follow-proof-input" type="file"/>
+       <div class="b1-upload-preview" hidden="" id="follow-proof-preview-wrap">
+        <img alt="Pratinjau bukti follow Instagram" id="follow-proof-preview"/>
+        <div>
+         <strong id="follow-proof-status" style="display:block;font-size:0.85rem;color:#4c1d95;">Siap dikirim</strong>
+         <button class="b1-btn-soft" id="follow-proof-clear" style="margin-top:0.35rem;padding:0.35rem 0.7rem;font-size:0.78rem;" type="button">Ganti Gambar</button>
+        </div>
+       </div>
+      </div>
+      <label class="site-checkbox" style="margin-top:0.85rem;">
+       <input id="ig-followed-confirmed" name="ig_followed_confirmed" type="checkbox"/>
+       <span>Saya sudah mengikuti (follow) akun Instagram <strong>@ddpe.id</strong>, <strong>@dldpe.id</strong>, dan <strong>@didpe.id</strong>.</span>
       </label>
      </div>
-     <fieldset class="site-guardian" id="guardian-section" hidden="">
-      <legend>Persetujuan orang tua / wali</legend>
-      <p class="site-form-notice">Peserta di bawah 18 tahun wajib mendapat persetujuan orang tua atau wali. Isi data wali yang dapat dihubungi tim DDPE untuk memverifikasi persetujuan.</p>
+
+     <!-- STEP 2: TWIBBON GEN Z STUDIO -->
+     <div class="b1-step-card" hidden="" id="batch1-twibbon-step">
+      <div class="b1-step-header">
+       <span class="b1-step-num">2</span>
+       <div>
+        <h3>Buat &amp; Posting Twibbon Resmi Batch 1 (Gen Z Edition)</h3>
+        <p>Pasang fotomu di bingkai resmi bernuansa ungu DDPE, unduh PNG HD, lalu posting ke Instagram Feed/Story dan tag @ddpe.id, @dldpe.id, @didpe.id.</p>
+       </div>
+      </div>
+      <div class="b1-twibbon-grid">
+       <div class="b1-twibbon-stage" title="Seret foto untuk mengatur posisi">
+        <canvas aria-label="Pratinjau Twibbon Batch 1" id="twibbon-canvas"></canvas>
+       </div>
+       <div class="b1-twibbon-controls">
+        <div class="b1-control-row">
+         <label class="b1-btn-purple" for="twibbon-photo-input" style="cursor:pointer;">
+          📷 Pilih Foto Terbaikmu
+         </label>
+         <input accept="image/*" hidden="" id="twibbon-photo-input" type="file"/>
+         <button class="b1-btn-soft" id="twibbon-reset-btn" type="button">Reset Posisi</button>
+        </div>
+        <label class="b1-slider-label">
+         Perbesar / Perkecil Foto (Geser foto langsung di gambar)
+         <input id="twibbon-zoom" max="2.6" min="0.6" step="0.02" type="range" value="1"/>
+        </label>
+        <div class="b1-control-row">
+         <button class="b1-btn-gold" id="twibbon-download-btn" type="button">⬇️ Unduh Twibbon PNG (HD)</button>
+         <button class="b1-btn-soft" id="twibbon-copy-caption-btn" type="button">📋 Salin Caption Instagram</button>
+        </div>
+        <div class="b1-caption-box" id="twibbon-caption-preview"></div>
+        <label style="margin-top:0.25rem;">
+         Tautan (Link) Postingan Twibbon di Instagram
+         <input autocomplete="off" id="twibbon-url" maxlength="300" name="twibbon_url" placeholder="https://www.instagram.com/p/... (atau tulis: Sudah posting di IG Story @username)" type="text"/>
+        </label>
+       </div>
+      </div>
+     </div>
+
+     <!-- STEP 3: DATA DIRI & MOTIVASI -->
+     <div class="b1-step-card">
+      <div class="b1-step-header">
+       <span class="b1-step-num" id="step-data-num">3</span>
+       <div>
+        <h3>Data Diri, Domisili &amp; Motivasi Calon Duta</h3>
+        <p>Terbuka untuk pelajar SMP/SMA/SMK, mahasiswa, dan pemuda seluruh Papua (usia 14+ tahun). Jangan kirim KTP, NIK, atau nomor rekening.</p>
+       </div>
+      </div>
+      <div class="site-form-grid">
+       <label>
+        Nama lengkap
+        <input autocomplete="name" id="full-name" maxlength="120" name="full_name" required=""/>
+       </label>
+       <label>
+        Email aktif
+        <input autocomplete="email" id="applicant-email" maxlength="254" name="email" required="" type="email"/>
+       </label>
+       <label>
+        Nomor WhatsApp aktif
+        <input autocomplete="tel" id="applicant-whatsapp" inputmode="tel" maxlength="32" name="whatsapp" placeholder="08xxxxxxxxxx" required="" type="tel"/>
+       </label>
+       <label>
+        Kabupaten/kota domisili (di Tanah Papua)
+        <input autocomplete="address-level2" id="applicant-regency" maxlength="100" name="regency" placeholder="Contoh: Mimika / Jayapura / Nabire / Sorong" required=""/>
+       </label>
+       <label>
+        Provinsi domisili
+        <input autocomplete="address-level1" id="applicant-province" maxlength="100" name="province" placeholder="Contoh: Papua Tengah / Papua / Papua Barat Daya" required=""/>
+       </label>
+       <label>
+        Tanggal lahir
+        <input autocomplete="bday" id="birth-date" min="1900-01-01" name="birth_date" required="" type="date"/>
+        <small id="age-hint">Usia dihitung dari tanggal lahir pada hari pendaftaran (WIT). Minimal usia 14+ tahun.</small>
+       </label>
+       <label>
+        Aktivitas saat ini
+        <select name="activity" required="">
+         <option value="">
+          Pilih aktivitas
+         </option>
+         <option value="pelajar">
+          Pelajar (SMP/SMA/SMK)
+         </option>
+         <option value="mahasiswa">
+          Mahasiswa
+         </option>
+         <option value="bekerja">
+          Bekerja / Profesional Muda
+         </option>
+         <option value="lainnya">
+          Pemuda / Komunitas / Lainnya
+         </option>
+        </select>
+       </label>
+       <label class="site-form-wide">
+        Minat digital yang ingin dikembangkan
+        <textarea maxlength="1000" name="interests" placeholder="Contoh: edukasi anti-hoaks, keamanan digital, desain konten, pengembangan aplikasi, kewirausahaan digital, AI..." required="" rows="3"></textarea>
+       </label>
+       <label class="site-form-wide">
+        Motivasi bergabung di Batch 1 (minimal 20 karakter)
+        <textarea maxlength="4000" minlength="20" name="motivation" placeholder="Ceritakan alasanmu ingin menjadi Angkatan Pertama (Batch 1) dan dampak yang ingin kamu bawa untuk pemuda Papua..." required="" rows="4"></textarea>
+       </label>
+       <label class="site-form-wide">
+        Ketersediaan mengikuti jadwal pembekalan &amp; aksi (masa jabatan 3 bulan)
+        <textarea maxlength="1500" name="availability" placeholder="Contoh: Siap aktif di akhir pekan dan pertemuan daring/luring selama 3 bulan masa jabatan." required="" rows="2"></textarea>
+       </label>
+       <label class="site-form-wide">
+        Keterampilan (opsional)
+        <textarea maxlength="2000" name="skills" placeholder="Contoh: Public speaking, desain Canva, edit video, menulis, coding, fotografi..." rows="2"></textarea>
+       </label>
+       <label class="site-form-wide">
+        Pengalaman organisasi / komunitas relevan (opsional)
+        <textarea maxlength="3000" name="experience" placeholder="Contoh: OSIS, BEM, Karang Taruna, komunitas kreatif, atau tulis '-' jika baru memulai." rows="2"></textarea>
+       </label>
+      </div>
+     </div>
+
+     <!-- STEP 4: PERSETUJUAN ORANG TUA / WALI & SURAT IZIN OTOMATIS (< 17 TAHUN) -->
+     <fieldset class="site-guardian" hidden="" id="guardian-section">
+      <legend>Persetujuan Orang Tua / Wali &amp; Surat Izin Otomatis</legend>
+      <p class="site-form-notice">Peserta berusia di bawah 18 tahun wajib melengkapi data orang tua/wali. Khusus peserta <strong>di bawah 17 tahun</strong>, sistem otomatis menyediakan <strong>Surat Izin Orang Tua siap cetak</strong> di bawah ini.</p>
       <div class="site-form-grid">
        <label>
         Nama orang tua / wali
-        <input autocomplete="off" maxlength="120" name="guardian_name"/>
+        <input autocomplete="off" id="guardian-name" maxlength="120" name="guardian_name"/>
        </label>
        <label>
         Hubungan dengan peserta
-        <select name="guardian_relationship">
+        <select id="guardian-relationship" name="guardian_relationship">
          <option value="">Pilih hubungan</option>
          <option value="ayah">Ayah</option>
          <option value="ibu">Ibu</option>
@@ -488,20 +603,26 @@
        </label>
        <label>
         WhatsApp orang tua / wali
-        <input autocomplete="off" inputmode="tel" maxlength="32" name="guardian_whatsapp" type="tel"/>
+        <input autocomplete="off" id="guardian-whatsapp" inputmode="tel" maxlength="32" name="guardian_whatsapp" type="tel"/>
        </label>
        <label>
         Email orang tua / wali (opsional)
-        <input autocomplete="off" maxlength="254" name="guardian_email" type="email"/>
+        <input autocomplete="off" id="guardian-email" maxlength="254" name="guardian_email" type="email"/>
        </label>
       </div>
-      <label class="site-checkbox">
+      <div class="b1-consent-box" hidden="" id="under17-consent-box">
+       <h4>📄 Surat Izin Orang Tua / Wali Otomatis (Usia di Bawah 17 Tahun)</h4>
+       <p>Karena usia Anda terdeteksi <strong>di bawah 17 tahun</strong>, silakan cetak Surat Izin Orang Tua yang sudah terisi otomatis dengan data Anda, minta tanda tangan orang tua/wali, lalu <strong>kirim foto/scan &amp; serahkan ke panitia DDPE sebelum 25 Januari 2027</strong>.</p>
+       <button class="b1-btn-purple" id="print-consent-letter-btn" type="button">🖨️ Cetak / Simpan PDF Surat Izin Orang Tua</button>
+      </div>
+      <label class="site-checkbox" style="margin-top:0.85rem;">
        <input name="guardian_consent" type="checkbox"/>
        <span>
         Saya adalah orang tua/wali peserta dan menyetujui peserta mengikuti kegiatan ini serta pemrosesan data peserta dan data kontak saya untuk verifikasi persetujuan. Data ini hanya dilihat peninjau berizin, tidak dikirim lewat email notifikasi, dan tidak diekspor.
        </span>
       </label>
      </fieldset>
+
      <label class="site-checkbox">
       <input name="data_consent" required="" type="checkbox"/>
       <span>
@@ -511,7 +632,7 @@
      <label class="site-checkbox">
       <input name="truthful_statement" required="" type="checkbox"/>
       <span>
-       Saya menyatakan informasi yang diberikan benar.
+       Saya menyatakan informasi yang diberikan benar dan siap menjalani masa jabatan Duta selama 3 bulan apabila terpilih.
       </span>
      </label>
      <div class="site-form-actions">
@@ -525,6 +646,23 @@
       </span>
      </div>
     </form>
+
+    <!-- SUCCESS PANEL WITH WHATSAPP GROUP LINK -->
+    <div class="b1-success-card" hidden="" id="batch1-success-panel">
+     <span class="b1-pill" id="success-badge">Pendaftaran Berhasil</span>
+     <h3 id="success-title">Selamat! Data Pendaftaranmu Sudah Tersimpan 🎉</h3>
+     <div class="b1-ref-box" id="success-ref-code">DDPE-XXXXXX</div>
+     <p id="success-message"></p>
+     <p><strong>Langkah Wajib Terakhir:</strong> Segera bergabung ke <strong>Grup WhatsApp Resmi Calon Kandidat</strong> di bawah ini agar tidak ketinggalan pengumuman seleksi, briefing, dan informasi penting dari panitia!</p>
+     <div class="b1-spotlight-actions" style="margin-top:1rem;">
+      <a class="b1-btn-whatsapp" href="#" id="success-wa-link" rel="noopener" target="_blank">
+       💬 Gabung Grup WhatsApp Kandidat Sekarang ↗
+      </a>
+      <button class="b1-btn-gold" hidden="" id="success-print-consent-btn" type="button">
+       🖨️ Cetak Surat Izin Orang Tua (&lt; 17 Thn)
+      </button>
+     </div>
+    </div>
    </section>
    <p class="site-form-footnote">
     Data pendaftar tidak ditampilkan di halaman publik. Pengiriman berhasil hanya setelah server memberikan nomor referensi.
@@ -534,6 +672,10 @@
   <script defer="" src="js/site.js">
   </script>
   <script src="js/news-config.js">
+  </script>
+  <script defer="" src="js/twibbon-studio.js">
+  </script>
+  <script defer="" src="js/parent-consent-pdf.js">
   </script>
   <script defer="" src="js/apply-form.js">
   </script>

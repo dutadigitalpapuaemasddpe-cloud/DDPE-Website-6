@@ -15,10 +15,12 @@ module.exports = async function publicRecruitments(req, res) {
     const rows = await rest(query);
     const now = Date.now();
     // minimum_age yang dikirim ke publik adalah batas efektif (minimal batas program: DLDPE/DIDPE 14, AMEX 16).
-    const recruitments = (Array.isArray(rows) ? rows : [])
-      .filter((row) => effectiveMinAge(row) !== null && (!row.opens_at || Date.parse(row.opens_at) <= now) && (!row.closes_at || Date.parse(row.closes_at) > now))
+    const validRows = (Array.isArray(rows) ? rows : [])
+      .filter((row) => effectiveMinAge(row) !== null && (!row.closes_at || Date.parse(row.closes_at) > now))
       .map((row) => ({ ...row, minimum_age: effectiveMinAge(row) }));
-    return send(res, 200, { recruitments });
+    const recruitments = validRows.filter((row) => !row.opens_at || Date.parse(row.opens_at) <= now);
+    const upcoming = validRows.filter((row) => row.opens_at && Date.parse(row.opens_at) > now);
+    return send(res, 200, { recruitments, upcoming });
   } catch (_error) {
     return send(res, 503, { error: "recruitment_service_unavailable" });
   }

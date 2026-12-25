@@ -1,7 +1,7 @@
 "use strict";
 
 const crypto = require("node:crypto");
-const { config, rateFingerprint, readJson, rpc, sameOrigin, send } = require("./_lib/supabase");
+const { config, rateFingerprint, readJson, rest, rpc, sameOrigin, send } = require("./_lib/supabase");
 const { sendApplicationNotice } = require("./_lib/email");
 const { ADULT_AGE, ageOn, parseBirthDate, witToday } = require("./_lib/age");
 
@@ -20,12 +20,71 @@ function validKey(value) {
 }
 
 const GUARDIAN_RELATIONSHIPS = ["ayah", "ibu", "wali"];
+const MAX_SUBMISSION_BYTES = 1200000;
+const MAX_PROOF_BYTES = 700000;
+
+function parseFollowProof(dataUri) {
+  if (typeof dataUri !== "string" || !dataUri.trim()) return null;
+  const match = dataUri.trim().match(/^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/i);
+  if (!match) return { error: "invalid_follow_proof" };
+  const rawMime = match[1].toLowerCase();
+  const mime = rawMime === "image/jpg" ? "image/jpeg" : rawMime;
+  const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
+  const buffer = Buffer.from(match[2].replace(/\s+/g, ""), "base64");
+  if (!buffer.length || buffer.length > MAX_PROOF_BYTES) return { error: "follow_proof_too_large" };
+  return { mime, ext, buffer };
+}
+
+async function uploadFollowProof(reference, proof) {
+  if (!proof || !proof.buffer) return { saved: false, path: null };
+  try {
+    const settings = config();
+    const safeRef = String(reference).replace(/[^A-Za-z0-9_-]/g, "");
+    const objectPath = "induk/dokumen/pendaftaran/" + safeRef + "-bukti-follow." + proof.ext;
+    const response = await fetch(settings.base + "/storage/v1/object/rk-files/" + objectPath, {
+      method: "POST",
+      headers: {
+        apikey: settings.serviceKey,
+        Authorization: "Bearer " + settings.serviceKey,
+        "Content-Type": proof.mime,
+        "x-upsert": "true"
+      },
+      body: proof.buffer,
+      cache: "no-store"
+    });
+    return { saved: response.ok, path: response.ok ? "rk-files/" + objectPath : null };
+  } catch (_error) {
+    return { saved: false, path: null };
+  }
+}
+
+function buildExperienceWithMeta(baseExperience, input, hasFollowProof) {
+  const lines = [];
+  const base = typeof baseExperience === "string" ? baseExperience.trim() : "";
+  if (base) lines.push(base);
+  const meta = [];
+  const institution = clean(input.school_or_institution || "", 1, 160);
+  const igUser = clean(input.instagram_username || "", 1, 80);
+  const twibbonUrl = clean(input.twibbon_url || "", 1, 300);
+  if (institution) meta.push("Asal Sekolah/Kampus/Instansi: " + institution);
+  if (igUser) meta.push("Instagram: " + (igUser.startsWith("@") ? igUser : "@" + igUser));
+  if (twibbonUrl) meta.push("Link Twibbon IG: " + twibbonUrl);
+  if (input.ig_followed_confirmed === true) meta.push("Konfirmasi Follow @ddpe.id, @dldpe.id, @didpe.id: Ya");
+  if (hasFollowProof) meta.push("Bukti Follow Instagram: Terlampir di arsip panitia (rk-files)");
+  if (meta.length) {
+    lines.push("[Data Tambahan Batch 1]\n" + meta.join("\n"));
+  }
+  return lines.join("\n\n").slice(0, 3000);
+}
 
 // Mengembalikan { payload, age } atau { error }. Usia dihitung dari tanggal lahir terhadap hari ini di WIT;
 // nilai "age" dari klien diabaikan. Batas usia per program ditegakkan di RPC (sumber kebenaran).
 function applicationPayload(input) {
   const reference = witToday();
   const birthDate = parseBirthDate(input.birth_date, reference);
+  const followProof = parseFollowProof(input.follow_proof_image);
+  if (followProof && followProof.error) return { error: followProof.error };
+  const rawExperience = input.experience === undefined ? "" : clean(input.experience, 0, 3000);
   const payload = {
     full_name: clean(input.full_name, 2, 120),
     email: typeof input.email === "string" ? input.email.trim().toLowerCase() : "",
@@ -38,7 +97,7 @@ function applicationPayload(input) {
     motivation: clean(input.motivation, 20, 4000),
     availability: clean(input.availability, 2, 1500),
     skills: input.skills === undefined ? "" : clean(input.skills, 0, 2000),
-    experience: input.experience === undefined ? "" : clean(input.experience, 0, 3000),
+    experience: rawExperience === null ? null : buildExperienceWithMeta(rawExperience, input, Boolean(followProof)),
     data_consent: input.data_consent === true,
     truthful_statement: input.truthful_statement === true
   };
@@ -61,7 +120,7 @@ function applicationPayload(input) {
         guardian.guardian_email === null || !guardian.guardian_consent) return { error: "guardian_required" };
     Object.assign(payload, guardian);
   }
-  return { payload, age };
+  return { payload, age, followProof };
 }
 
 function partnershipPayload(input) {
@@ -85,7 +144,7 @@ module.exports = async function submissions(req, res) {
 
   let input;
   try {
-    input = await readJson(req);
+    input = await readJson(req, MAX_SUBMISSION_BYTES);
     config();
   } catch (error) {
     const status = error.message === "payload_too_large" ? 413 : 503;
@@ -98,6 +157,7 @@ module.exports = async function submissions(req, res) {
   const mode = input.kind;
   let result;
   let applicationData = null;
+  let followProof = null;
   try {
     if (mode === "application") {
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.recruitment_id || "")) {
@@ -106,6 +166,7 @@ module.exports = async function submissions(req, res) {
       const parsed = applicationPayload(input);
       if (parsed.error) return send(res, 400, { error: parsed.error });
       const payload = parsed.payload;
+      followProof = parsed.followProof || null;
       applicationData = { ...payload, age: parsed.age };
       const fingerprint = rateFingerprint(req, "application:" + input.recruitment_id);
       result = await rpc("submit_ddpe_application", {
@@ -142,7 +203,12 @@ module.exports = async function submissions(req, res) {
   const reference = typeof result === "string" ? result : Array.isArray(result) ? result[0] : "";
   if (!reference) return send(res, 503, { error: "submission_not_saved" });
   let notification = "not_applicable";
+  let followProofSaved = false;
   if (mode === "application") {
+    if (followProof) {
+      const uploaded = await uploadFollowProof(reference, followProof);
+      followProofSaved = uploaded.saved;
+    }
     let recruitmentTitle = "Rekrutmen DDPE";
     try {
       const recruitments = await rest("recruitments?id=eq." + encodeURIComponent(input.recruitment_id) + "&select=title&limit=1");
@@ -163,5 +229,7 @@ module.exports = async function submissions(req, res) {
       }
     }
   }
-  return send(res, 201, { saved: true, reference, notification });
+  const responseBody = { saved: true, reference, notification };
+  if (followProof) responseBody.follow_proof_saved = followProofSaved;
+  return send(res, 201, responseBody);
 };
