@@ -69,16 +69,13 @@
   padding: 1.75rem;
   margin-bottom: 1.5rem;
   color: #fff;
-  background: radial-gradient(circle at 88% 15%, rgba(217, 70, 239, 0.35), transparent 46%),
-              radial-gradient(circle at 12% 90%, rgba(245, 158, 11, 0.25), transparent 42%),
-              linear-gradient(135deg, #1e0b36 0%, #4c1d95 52%, #6d28d9 100%);
-  box-shadow: 0 20px 44px rgba(46, 16, 101, 0.22);
+  background: linear-gradient(135deg, #1d0c3a 0%, #341862 56%, #4b2386 100%);
+  box-shadow: 0 20px 44px rgba(29, 12, 58, 0.22);
 }
 
 .b1-spotlight--didpe {
-  background: radial-gradient(circle at 88% 15%, rgba(6, 182, 212, 0.32), transparent 48%),
-              radial-gradient(circle at 12% 90%, rgba(217, 70, 239, 0.28), transparent 45%),
-              linear-gradient(135deg, #190830 0%, #3b0764 52%, #6d28d9 100%);
+  background: linear-gradient(135deg, #062c1f 0%, #0b4a33 56%, #126a48 100%);
+  box-shadow: 0 20px 44px rgba(6, 44, 31, 0.22);
 }
 
 .b1-spotlight-grid {
