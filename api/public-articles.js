@@ -1,7 +1,7 @@
 'use strict';
 const {send}=require('./_lib/supabase');
 const {publishedArticles}=require('./_lib/article-list');
-// Portal induk KAMI boleh membaca daftar berita publik DDPE (hanya GET, data yang memang sudah terbit).
+// Portal induk Perkumpulan Karsa Muda Indonesia boleh membaca daftar berita publik DDPE (hanya GET, data yang memang sudah terbit).
 const KAMI_ORIGINS=new Set(['https://karsamuda.my.id','https://www.karsamuda.my.id']);
 module.exports=async function(req,res){
  const origin=req.headers && req.headers.origin;

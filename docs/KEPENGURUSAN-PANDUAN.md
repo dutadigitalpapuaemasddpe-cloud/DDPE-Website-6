@@ -1,30 +1,25 @@
-# DDPE V7.1 — Direktori & CMS Kepengurusan
+# Panduan Kepengurusan DDPE 2026–2029
 
-Pembaruan ini melanjutkan V7. Semua file dalam paket kode merupakan file lengkap. Pasang seluruh paket sesuai foldernya, bukan hanya HTML atau CSS.
+Duta Digital Papua Emas (DDPE) adalah **Sayap Gerakan** (unit semi-otonom, bukan badan hukum tersendiri) di bawah naungan **Perkumpulan Karsa Muda Indonesia** yang berkedudukan hukum di Kabupaten Mimika, Provinsi Papua Tengah.
 
-## Pemasangan satu kali
+> **Catatan legal penting:** Jangan mencantumkan singkatan *"KAMI"* pada nama resmi badan hukum maupun rujukan dokumen legal induk (atas arahan notaris). Jangan pula mencampurkan kode `DK-` milik sayap gerakan lain ke dalam sistem DDPE.
 
-1. Pastikan migrasi V7 sudah terpasang. Jalankan `supabase/migrations/20261102_004_leadership.sql` pada proyek Supabase DDPE. Migrasi menambahkan fungsi simpan dan data awal 16 pengurus; entri leadership yang sudah ada tidak ditimpa.
-2. Pasang file paket dan deploy ulang. `npm ci` dan `npm test` menggunakan dependensi V7.
-3. Login dengan akun berizin `content_editor` cakupan organisasi. Buka tab **Kelola Kepengurusan**.
-4. Periksa daftar 16 personel, unggah foto profil yang benar, dan sunting ringkasan peran bila diperlukan. Data bersumber dari daftar pengguna, masa bakti 2026–2028. Ringkasan peran adalah teks editorial yang dapat disesuaikan.
+## Arsitektur Kepengurusan (17 Posisi · 22 Pengurus Aktif)
+1. **Lapis I · BPH DDPE (`DP-BPH`)** — 5 posisi (3 terisi, 2 kosong sementara: Wakil Ketua DDPE menunggu pemilihan & Wakil Bendahara — Keuangan Program belum terisi).
+2. **Lapis II · 3 Divisi Pendukung (`DP-DIV`)** — 6 posisi, 10 pengurus aktif:
+   - Divisi 1 · Humas, Kemitraan & Pendanaan (satu pintu, 4 orang)
+   - Divisi 2 · Publikasi, Desain & Dokumentasi / PDD (3 orang)
+   - Divisi 3 · SDM & Manajemen Duta (3 orang)
+3. **Lapis III · 2 Pilar Program Utama (`DL` & `DI`)** — 4 posisi, 7 pengurus aktif:
+   - Pilar 1 · DLDPE (5 orang)
+   - Pilar 2 · DIDPE (2 orang)
+4. **Lapis IV · Unit Relawan AMEX (`AX`)** — 2 posisi, 2 pengurus aktif.
 
-## Pengelolaan
+## Pemisahan Dua Kamar
+- **Kamar 1 (Pengurus Tetap, 3 tahun: 2026–2029):** 17 posisi jabatan di atas.
+- **Kamar 2 (Peserta Program & Relawan — di luar 17 posisi pengurus):** Duta Aktif (3 angkatan/tahun: 3 bulan aktif + 1 bulan serah terima → Alumni Duta), Relawan Batch AMEX, Alumni Duta, dan Koordinator Wilayah `[DP-KW]` (opsional saat ekspansi ke luar Mimika).
 
-Form mencakup unit, nama, jabatan, level pimpinan/tim, tahun awal/akhir, urutan, ringkasan, URL atau unggahan foto, dan status posisi. Unggahan menggunakan endpoint media, bucket, kompresi serta izin V7. Foto dipotong proporsional 4:5 dengan titik fokus dekat bagian atas.
-
-Belum ada foto individu yang dapat dipasangkan berdasarkan nama berkas. Direktori memakai monogram inisial; tidak memasangkan foto secara menebak. Upload foto melalui CMS untuk menggantinya.
-
-Semua nama terkonfirmasi berstatus Terisi. Co-Founder adalah Melati Putri Kalean. Jangan mengubah posisi tersebut menjadi kosong. Status **Dalam Tahap Pemilihan** dan **Terbuka** tersedia untuk posisi lain yang benar-benar belum terisi; nama dapat dikosongkan untuk kedua status itu.
-
-Data disimpan sebagai objek `{members:[...]}` pada `site_settings.setting_key = 'leadership'`. Admin mengirim versi data yang terakhir dibaca; fungsi SQL mengunci entri dan menolak penyimpanan jika versi sudah berubah. Audit perubahan dicatat. Hapus personel membutuhkan konfirmasi di dashboard.
-
-Empat halaman publik memiliki daftar awal dalam HTML agar tetap terbaca tanpa JavaScript. Saat API berhasil dimuat, daftar diganti dengan data terbaru. Daftar kosong yang sengaja disimpan tidak digantikan oleh data awal. Jika API gagal, ada pemberitahuan bahwa susunan awal ditampilkan; data statis tidak otomatis mengikuti perubahan database saat situs tidak tersambung.
-
-Kepengurusan dikelola melalui tab khusus, bukan editor section umum. Navbar, fitur berita, formulir dan halaman lain tetap memakai modul V7.
-
-## Validasi
-
-32 tes Node lulus. Simulasi DOM memeriksa memuat direktori, tambah, edit, hapus, pengiriman versi dan sintaks CSS. Validasi mencakup batas tahun, URL gambar, status, unit, hierarki, duplikasi ID, izin editor, serta escaping teks.
-
-Migrasi belum dijalankan pada database produksi, dan tampilan belum diuji langsung di browser. Lakukan uji upload foto, penyimpanan data, dan tampilan desktop/mobile pada deployment preview sebelum publikasi.
+## Pengelolaan di Dashboard Situs (`dashboard.html`)
+1. Masuk ke `dashboard.html` dengan akun pengurus berizin `content_editor` cakupan organisasi.
+2. Buka tab **Kepengurusan** untuk memperbarui foto profil, ringkasan peran, atau mengisi slot kosong (`DP-BPH-02` dan `DP-BPH-05`) setelah penetapan resmi.
+3. Empat anggota dengan nama panggilan sementara (**Satria**, **Fahri**, **Arya**, **Cahaya**) ditandai internal dengan penanda `Lengkapi nama KTP` (`needs_ktp_name: true`) yang **hanya muncul di panel admin/Ruang Kerja** dan tidak ditampilkan di halaman publik. Hapus centang penanda tersebut setelah nama lengkap sesuai KTP diperbarui.

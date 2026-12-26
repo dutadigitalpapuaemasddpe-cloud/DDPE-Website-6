@@ -36,12 +36,12 @@
   },
   "tentang.html": {
     "title": "Mengenal Duta Digital Papua Emas",
-    "intro": "Duta Digital Papua Emas tumbuh dari Mimika, Papua Tengah, sebagai ruang kolaborasi pemuda.",
+    "intro": "Duta Digital Papua Emas (DDPE) adalah Sayap Gerakan di bawah naungan Perkumpulan Karsa Muda Indonesia, berpusat di Kabupaten Mimika, Provinsi Papua Tengah.",
     "sections": [
       {
         "id": "section-1",
         "title": "Ruang tumbuh yang digerakkan pemuda.",
-        "text": "Berangkat dari Mimika\n\nDuta Digital Papua Emas adalah organisasi yang digerakkan pemuda untuk belajar, berkarya, dan berkolaborasi melalui teknologi digital.\n\nArah kerjanya berangkat dari pengalaman dan kebutuhan di Mimika, Papua Tengah. DDPE mengelola arah, sistem kerja, dan tata kelola organisasi melalui dua pilar serta keterlibatan relawan pada program tertentu.\n\nMemperkuat kemampuan pemuda agar dapat belajar, berkarya, dan berkontribusi secara bermakna.",
+        "text": "Berangkat dari Mimika\n\nDuta Digital Papua Emas (DDPE) adalah Sayap Gerakan pemuda di bawah naungan Perkumpulan Karsa Muda Indonesia yang berfokus pada pemberdayaan pemuda Papua, literasi digital, inovasi digital, pendidikan, dan pengembangan kapasitas.\n\nArah kerjanya berangkat dari pengalaman dan kebutuhan nyata di Kabupaten Mimika, Provinsi Papua Tengah. DDPE dikelola oleh Pengurus Tetap (masa bakti 3 tahun, 2026–2029) melalui 4 lapis struktur — BPH, 3 Divisi Pendukung, 2 Pilar Program, dan Unit Relawan AMEX — yang dipisahkan tegas dari Peserta Program (Duta Aktif 3 bulan) dan Relawan Batch.",
         "image": "assets/tim-ddpe-1.jpg",
         "alt": "Pertemuan pemuda dan pengurus DDPE di Mimika",
         "button": "",
@@ -51,7 +51,7 @@
       {
         "id": "section-2",
         "title": "Dua fokus yang saling melengkapi.",
-        "text": "Organisasi induk & dua pilar\n\nLiterasi dan inovasi memiliki fokus yang berbeda, tetapi bergerak di bawah satu organisasi induk. Pembagian ini menjaga kejelasan peran sekaligus membuka kolaborasi antarpilar.",
+        "text": "Dua pilar program DDPE\n\nLiterasi dan inovasi memiliki fokus yang berbeda, tetapi bergerak di bawah Sayap Gerakan DDPE (Perkumpulan Karsa Muda Indonesia). Pembagian ini menjaga kejelasan peran sekaligus membuka kolaborasi antarpilar.",
         "image": "",
         "alt": "",
         "button": "",
@@ -126,8 +126,8 @@
       },
       {
         "id": "section-4",
-        "title": "Mulai dari Mimika, bertumbuh bertahap.",
-        "text": "Konteks & jangkauan\n\nFase awal DDPE berfokus di Mimika sebagai tempat organisasi bertumbuh dan membangun pengalaman. Perluasan mempertimbangkan kesiapan tim, kebutuhan setempat, dan keberlanjutan kegiatan.\n\nCita-cita menjangkau wilayah yang lebih luas merupakan arah pengembangan jangka panjang. Hal ini bukan klaim bahwa program telah berjalan di seluruh Papua atau Indonesia.",
+        "title": "Berpusat di Mimika, bertumbuh ke Tanah Papua.",
+        "text": "Konteks & jangkauan\n\nKedudukan dan pusat kegiatan utama DDPE berada di Kabupaten Mimika, Provinsi Papua Tengah. Perluasan resmi ke wilayah lain di Tanah Papua dikembangkan bertahap melalui Koordinator Wilayah (DP-KW) yang diangkat dengan SK Pengurus Pusat Perkumpulan.",
         "image": "",
         "alt": "",
         "button": "",
@@ -155,7 +155,7 @@
           {
             "id": "card-2",
             "title": "Struktur dan kepengurusan",
-            "text": "Organisasi\n\nPahami hubungan organisasi induk, pilar, dan program.",
+            "text": "Organisasi\n\nPahami payung hukum Perkumpulan induk, 4 lapis pengurus tetap, dan pemisahan Duta/Relawan.",
             "image": "",
             "alt": "",
             "button": "Struktur dan kepengurusan",
@@ -167,7 +167,7 @@
   },
   "struktur.html": {
     "title": "Struktur Organisasi DDPE",
-    "intro": "Satu organisasi induk, dua pilar pembelajaran, dan keterlibatan relawan sesuai kebutuhan program.",
+    "intro": "Struktur 4 lapis DDPE 2026–2029 di bawah naungan Perkumpulan Karsa Muda Indonesia: BPH, 3 Divisi Pendukung, 2 Pilar Program, dan Unit Relawan AMEX.",
     "sections": [
       {
         "id": "section-1",
@@ -180,11 +180,11 @@
         "cards": [
           {
             "id": "card-1",
-            "title": "Duta Digital Papua Emas",
-            "text": "Organisasi induk\n\nArah, tata kelola, dan koordinasi lintas pilar.",
+            "title": "BPH & 3 Divisi Pendukung",
+            "text": "Lapis I & II\n\nBadan Pengurus Harian serta 3 Divisi Pendukung (Humas, Kemitraan & Pendanaan; PDD; SDM & Manajemen Duta).",
             "image": "",
             "alt": "",
-            "button": "Duta Digital Papua Emas",
+            "button": "BPH & 3 Divisi",
             "href": "pengurus-induk.html"
           },
           {
@@ -210,7 +210,7 @@
       {
         "id": "section-2",
         "title": "Keterlibatan pada program",
-        "text": "Relawan membantu kebutuhan kegiatan tertentu sesuai ruang lingkup dan waktu yang disepakati. Kontribusi ini bersifat terkait program atau angkatan, sehingga tidak sama dengan jabatan pengurus tetap. Susunan pada halaman ini menunjukkan hubungan fungsi. Nama pengurus, jabatan individual, serta masa kepengurusan ditampilkan pada halaman masing-masing setelah data publik dikonfirmasi.",
+        "text": "Program Duta (DLDPE & DIDPE, 3 angkatan/tahun) dan Relawan Batch AMEX merupakan Peserta Program/Relawan (Kamar 2), terpisah tegas dari 17 posisi Pengurus Tetap DDPE masa bakti 2026–2029.",
         "image": "",
         "alt": "",
         "button": "Kenali DDPE Volunteer →",
@@ -284,7 +284,7 @@
       {
         "id": "section-3",
         "title": "Menemukan ruang yang sesuai",
-        "text": "Pilar dan program memiliki peran yang berbeda. DLDPE dan DIDPE merupakan ruang belajar dan kontribusi di bawah organisasi induk. AMEX merupakan program pengabdian, sedangkan Volunteer menjadi jalur keterlibatan pada kegiatan atau angkatan tertentu. Pilih halaman detail untuk memahami fokus, bentuk partisipasi, dan informasi yang tersedia. Keberadaan program pada katalog ini tidak menunjukkan bahwa pendaftarannya sedang dibuka.",
+        "text": "Setiap pilar dan program DDPE memiliki fokus yang jelas di bawah naungan Perkumpulan Karsa Muda Indonesia. DLDPE (Literasi Digital) dan DIDPE (Inovasi Digital) berjalan 3 angkatan per tahun (3 bulan aktif + 1 bulan serah terima), sedangkan AMEX & DDPE Volunteer dibuka per batch kegiatan pengabdian lapangan. Pilih program di atas untuk membaca detail fokus dan jadwal rekrutmen terbarunya.",
         "image": "",
         "alt": "",
         "button": "Lihat jalur keterlibatan →",
@@ -329,7 +329,7 @@
       {
         "id": "section-2",
         "title": "Dari konteks menuju kegiatan",
-        "text": "Kegiatan DDPE menghubungkan ruang belajar dengan pengalaman langsung dan kolaborasi. Dokumentasi membantu memperlihatkan konteks tempat organisasi bekerja serta proses yang mendahului sebuah program. Survei, persiapan, dan pelaksanaan memiliki makna yang berbeda; karena itu, keterangan pada setiap publikasi perlu dibaca bersama fotonya. Informasi dampak hanya dapat disampaikan ketika dasar pencatatannya tersedia.",
+        "text": "Kegiatan DDPE menghubungkan ruang belajar digital dengan aksi nyata di sekolah, kampus, dan kampung-kampung di Kabupaten Mimika, Provinsi Papua Tengah. Setiap pelaksanaan program dirancang dari kebutuhan lokal, dilengkapi dokumentasi resmi oleh Divisi PDD, serta ditutup dengan laporan dan evaluasi transparan.",
         "image": "assets/survei_lok_timsesVolunteer.png",
         "alt": "Dokumentasi survei tim Volunteer",
         "button": "Kenali arah AMEX →",
@@ -388,7 +388,7 @@
       {
         "id": "section-2",
         "title": "Informasi sebelum mendaftar",
-        "text": "Kesempatan keterlibatan mengikuti kebutuhan pilar, program, dan angkatan yang sedang disiapkan. Setiap pengumuman perlu menjelaskan ruang lingkup, persyaratan, jadwal, serta cara mendaftar.\n\nHalaman pendaftaran masing-masing jalur memeriksa status dari sistem dan menampilkan formulir untuk kesempatan yang tersedia. Status belum dapat diverifikasi tidak sama dengan pendaftaran dibuka atau ditutup. Baca rincian sebelum mengirimkan data dan simpan nomor referensi setelah server mengonfirmasi pengiriman.",
+        "text": "Program Duta (DLDPE & DIDPE) berjalan 3 angkatan per tahun (Angkatan 1 Jan–Apr, Angkatan 2 Mei–Agu, dan Angkatan 3 Sep–Des) dengan pola 3 bulan masa aktif + 1 bulan serah terima sebelum beralih menjadi Alumni Duta. Duta berstatus Peserta Program — terpisah dari Pengurus Tetap DDPE (masa bakti 3 tahun, 2026–2029).\n\nPeserta Duta terbuka mulai usia 14+ tahun dan Relawan Batch AMEX mulai usia 16+ tahun. Bagi pendaftar di bawah 18 tahun wajib melampirkan izin tertulis orang tua/wali. Pelajar juga mendapatkan kebijakan ramah sekolah saat pekan ujian (PTS/PAS/kelulusan).",
         "image": "",
         "alt": "",
         "button": "",
@@ -398,7 +398,7 @@
       {
         "id": "section-3",
         "title": "Berkolaborasi sebagai organisasi",
-        "text": "Kemitraan menjadi jalur untuk membicarakan tujuan bersama dan bentuk dukungan. Sampaikan konteks organisasi, gagasan, serta kebutuhan yang ingin dibahas melalui formulir resmi. Tim DDPE akan meninjau minat tersebut sebelum menentukan langkah selanjutnya.",
+        "text": "Sekolah, kampus, instansi pemerintah, komunitas, maupun dunia usaha dapat mengajukan kerja sama melalui Divisi Humas, Kemitraan & Pendanaan DDPE (satu pintu). Sampaikan profil organisasi dan gagasan kolaborasi Anda melalui formulir resmi di bawah ini untuk ditinjau bersama.",
         "image": "",
         "alt": "",
         "button": "Ajukan minat kemitraan →",
@@ -409,7 +409,7 @@
   },
   "kemitraan.html": {
     "title": "Mulai percakapan kerja sama.",
-    "intro": "Gunakan halaman ini untuk memperkenalkan organisasi Anda dan menjelaskan gagasan kolaborasi yang ingin dibahas bersama Duta Digital Papua Emas. Informasi tentang tujuan, kebutuhan, pihak yang akan terlibat, dan bentuk kontribusi yang diharapkan membantu tim memahami apakah gagasan tersebut sesuai untuk ditinjau lebih lanjut.",
+    "intro": "Perkenalkan organisasi, sekolah, instansi, atau komunitas Anda dan sampaikan gagasan kerja sama bersama Duta Digital Papua Emas (DDPE) — Sayap Gerakan di bawah naungan Perkumpulan Karsa Muda Indonesia.",
     "sections": []
   },
   "kontak.html": {
@@ -422,14 +422,14 @@
         "text": "Pertanyaan umum\n\nSampaikan pertanyaan mengenai organisasi atau informasi yang tersedia di situs melalui alamat email resmi berikut. Sertakan konteks secukupnya agar tim dapat memahami topik yang ingin ditanyakan.",
         "image": "",
         "alt": "",
-        "button": "dutadigitalpapuaemasddpe@gmail.com",
-        "href": "mailto:dutadigitalpapuaemasddpe@gmail.com",
+        "button": "info@ddpe.my.id",
+        "href": "mailto:info@ddpe.my.id",
         "cards": []
       },
       {
         "id": "section-2",
         "title": "Ingin membicarakan kebutuhan tertentu?",
-        "text": "Konsultasi dan koordinasi\n\nUntuk menjelaskan kebutuhan, tujuan pembicaraan, dan kemungkinan langkah lanjutan secara lebih terarah, kunjungi halaman konsultasi. Permintaan akan dibahas terlebih dahulu dan tidak otomatis menjadi jadwal atau persetujuan pendampingan.",
+        "text": "Konsultasi dan koordinasi\n\nIngin mengundang DDPE ke sekolah/komunitas atau berdiskusi tentang kebutuhan literasi dan inovasi digital? Kunjungi halaman konsultasi untuk panduan informasi yang perlu disertakan agar tim kami dapat merespons lebih cepat.",
         "image": "",
         "alt": "",
         "button": "Buka halaman konsultasi →",
@@ -439,7 +439,7 @@
       {
         "id": "section-3",
         "title": "Ajukan gagasan kerja sama",
-        "text": "Kemitraan\n\nOrganisasi atau komunitas dapat menggunakan formulir kemitraan untuk menjelaskan tujuan dan bentuk kolaborasi yang ingin ditinjau. Pengiriman baru dikonfirmasi setelah informasi tersimpan di server, dan penyampaian minat bukan persetujuan kemitraan.",
+        "text": "Kemitraan & Pendanaan Satu Pintu\n\nSekolah, kampus, instansi, perusahaan, atau komunitas dapat mengisi formulir kemitraan resmi untuk menjajaki kolaborasi dan dukungan program bersama Divisi Humas, Kemitraan & Pendanaan DDPE.",
         "image": "",
         "alt": "",
         "button": "Formulir minat kemitraan →",
@@ -455,7 +455,7 @@
       {
         "id": "section-1",
         "title": "Topik yang dapat disampaikan",
-        "text": "Ruang pembicaraan\n\nJelaskan hal yang sedang dihadapi atau ingin dikembangkan. Sebagai contoh, pembicaraan dapat mencakup kebutuhan literasi dan pemanfaatan teknologi digital yang aman, gagasan karya atau solusi digital, penguatan kegiatan kepemudaan, pemahaman mengenai pilar dan program DDPE, atau penjajakan kolaborasi dengan sekolah, komunitas, dan organisasi.\n\nTopik tersebut menjadi titik awal untuk memahami kebutuhan, bukan daftar layanan yang dijamin tersedia. Bentuk diskusi, pihak yang perlu dilibatkan, dan kemungkinan langkah berikutnya akan bergantung pada konteks serta kapasitas DDPE dan pihak terkait.",
+        "text": "Ruang pembicaraan\n\nAnda dapat mendiskusikan rencana sosialisasi atau workshop literasi digital di sekolah/komunitas (DLDPE), pendampingan ide karya digital (DIDPE), kegiatan pengabdian lapangan bersama pemuda Mimika (AMEX), atau penjajakan kolaborasi kelembagaan.\n\nBentuk pendampingan, jadwal, dan pembagian peran akan disepakati bersama sesuai kebutuhan peserta dan kesiapan tim DDPE.",
         "image": "",
         "alt": "",
         "button": "",
@@ -465,7 +465,7 @@
       {
         "id": "section-2",
         "title": "Informasi yang membantu tim memahami permintaan",
-        "text": "Sebelum menghubungi\n\nDalam email, ceritakan secara ringkas siapa yang menghubungi, latar belakang atau kebutuhan yang ingin dibicarakan, pihak yang akan terlibat, wilayah kegiatan, serta hasil atau bentuk pembicaraan yang diharapkan. Jika ada waktu tertentu yang menjadi pertimbangan, sampaikan sebagai usulan agar dapat dibahas bersama.\n\nTim DDPE akan meninjau isi pesan dan, apabila memungkinkan untuk ditindaklanjuti, membalas melalui email untuk meminta penjelasan tambahan atau membicarakan langkah selanjutnya. Waktu respons dan jadwal tidak dapat dipastikan sebelum ada komunikasi langsung. Mohon kirimkan informasi seperlunya dan hindari menyertakan kata sandi, nomor identitas, atau data pribadi sensitif.",
+        "text": "Sebelum menghubungi\n\nAgar tim kami dapat menanggapi dengan tepat, sertakan informasi singkat: nama dan asal instansi/komunitas Anda, tujuan kegiatan, perkiraan peserta dan lokasi, serta usulan waktu pelaksanaan.\n\nSekretariat dan Divisi Humas, Kemitraan & Pendanaan akan meninjau pesan Anda dan membalas melalui email atau kontak yang dicantumkan. Demi keamanan, hindari mencantumkan kata sandi, NIK, atau data sensitif lainnya.",
         "image": "",
         "alt": "",
         "button": "",
@@ -479,7 +479,7 @@
         "image": "",
         "alt": "",
         "button": "Tulis email kepada DDPE →",
-        "href": "mailto:dutadigitalpapuaemasddpe@gmail.com?subject=Permintaan%20Konsultasi%20DDPE",
+        "href": "mailto:info@ddpe.my.id?subject=Permintaan%20Konsultasi%20DDPE",
         "cards": []
       }
     ]
@@ -501,7 +501,7 @@
       {
         "id": "section-2",
         "title": "Kolaborasi dimulai dari tujuan yang jelas",
-        "text": "Membangun percakapan bersama\n\nDDPE menghubungkan pembelajaran digital dengan ruang kontribusi pemuda. Organisasi dan komunitas yang ingin menjajaki kolaborasi dapat menyampaikan konteks, tujuan, dan bentuk dukungan yang ingin dibicarakan.\n\nPercakapan awal membantu kedua pihak memahami kesesuaian kebutuhan serta kapasitas sebelum menentukan langkah bersama. Daftar mitra pada halaman ini mengikuti informasi yang dipublikasikan DDPE; kehadiran nama organisasi tidak berarti seluruh program dilaksanakan bersama atau bahwa suatu bentuk dukungan berlaku untuk setiap kegiatan.",
+        "text": "Membangun percakapan bersama\n\nDDPE menghubungkan pembelajaran digital pemuda dengan jejaring sekolah, kampus, instansi pemerintah, dan komunitas di Mimika serta Tanah Papua. Seluruh penjajakan kerja sama dan dukungan program dikelola satu pintu melalui Divisi Humas, Kemitraan & Pendanaan DDPE di bawah naungan Perkumpulan Karsa Muda Indonesia.",
         "image": "",
         "alt": "",
         "button": "Sampaikan minat kemitraan →",
@@ -512,12 +512,12 @@
   },
   "privasi.html": {
     "title": "Kebijakan privasi DDPE",
-    "intro": "Draf untuk ditinjau dan disetujui pengelola sebelum formulir dipublikasikan.",
+    "intro": "Penjelasan resmi mengenai cara Duta Digital Papua Emas (DDPE) — Sayap Gerakan di bawah naungan Perkumpulan Karsa Muda Indonesia — mengumpulkan, menjaga, dan melindungi data pendaftar, mitra, serta peserta di bawah 18 tahun.",
     "sections": [
       {
         "id": "section-1",
         "title": "Data yang diminta",
-        "text": "Formulir pendaftaran meminta nama, email, nomor WhatsApp, kabupaten/kota dan provinsi domisili, usia, aktivitas, minat, motivasi, ketersediaan, serta keterampilan dan pengalaman opsional. Formulir kemitraan meminta nama organisasi, nama kontak, email, WhatsApp, jenis kolaborasi, dan pesan. Formulir awal tidak meminta KTP, NIK, rekening, alamat lengkap, atau dokumen identitas.",
+        "text": "Formulir pendaftaran Duta (DLDPE/DIDPE) dan Relawan AMEX meminta data dasar: nama lengkap, email, nomor WhatsApp, domisili, tanggal lahir, aktivitas/sekolah, minat, motivasi, dan ketersediaan waktu. Untuk pendaftar di bawah 18 tahun, formulir juga meminta data kontak dan izin tertulis orang tua/wali.\n\nFormulir kemitraan meminta nama organisasi, nama kontak, email, WhatsApp, jenis kerja sama, dan ringkasan gagasan. Formulir publik tidak meminta NIK, nomor rekening, atau kata sandi.",
         "image": "",
         "alt": "",
         "button": "",
@@ -527,17 +527,17 @@
       {
         "id": "section-2",
         "title": "Tujuan, notifikasi, dan akses",
-        "text": "Data dipakai untuk memproses pendaftaran yang dipilih. Setelah pendaftaran tersimpan, notifikasi email kepada dutadigitalpapuaemasddpe@gmail.com berisi nomor referensi dan data dasar: nama, email, WhatsApp, kabupaten/kota, provinsi, usia, aktivitas, serta kesempatan yang dipilih. Jawaban minat, motivasi, ketersediaan, keterampilan, dan pengalaman tidak disertakan dalam email; informasi itu hanya tersedia bagi peninjau berwenang di dashboard.\n\nData pendaftar disimpan di Supabase dan hanya boleh dibaca petugas yang diberi izin sesuai tugas dan cakupannya. Data tidak ditampilkan di halaman publik dan tidak boleh disalin ke log publik.",
+        "text": "Data digunakan semata-mata untuk memproses seleksi peserta program, koordinasi kegiatan, komunikasi dengan orang tua/wali, atau tindak lanjut kemitraan. Pemberitahuan pendaftaran dikirim ke email resmi pengelola info@ddpe.my.id dan hanya dapat diakses oleh pengurus berwenang sesuai cakupannya.\n\nSeluruh data disimpan pada infrastruktur terenkripsi dan tidak pernah dijual, dipublikasikan ke halaman umum, atau dibagikan kepada pihak ketiga tanpa dasar persetujuan.",
         "image": "",
         "alt": "",
-        "button": "dutadigitalpapuaemasddpe@gmail.com",
-        "href": "mailto:dutadigitalpapuaemasddpe@gmail.com",
+        "button": "info@ddpe.my.id",
+        "href": "mailto:info@ddpe.my.id",
         "cards": []
       },
       {
         "id": "section-3",
-        "title": "Dasar dan masa penyimpanan",
-        "text": "Pengiriman formulir memerlukan persetujuan pemrosesan data. Jangka waktu penyimpanan dan prosedur penghapusan belum ditetapkan dalam proyek lokal ini dan harus ditentukan oleh pengelola sebelum formulir dibuka di produksi.",
+        "title": "Pelindungan anak & masa simpan",
+        "text": "Peserta atau relawan di bawah 18 tahun wajib melampirkan izin tertulis orang tua/wali serta didampingi penanggung jawab dewasa selama kegiatan. Foto, video, dan informasi peserta anak hanya dipublikasikan apabila telah memperoleh izin tertulis dari orang tua/wali.\n\nData pendaftaran dan arsip keanggotaan disimpan selama masa program berjalan hingga maksimal 3 tahun untuk keperluan sertifikat, rekam jejak alumni, dan pertanggungjawaban organisasi kepada Perkumpulan Karsa Muda Indonesia.",
         "image": "",
         "alt": "",
         "button": "",
@@ -547,17 +547,17 @@
       {
         "id": "section-4",
         "title": "Permintaan terkait data",
-        "text": "Pengelola harus menetapkan alamat atau petugas yang dapat menerima permintaan akses, koreksi, dan penghapusan data sebelum dokumen ini disahkan. Kontak organisasi yang tersedia saat ini: dutadigitalpapuaemasddpe@gmail.com .",
+        "text": "Peserta, orang tua/wali, maupun mitra berhak meminta salinan, perbaikan, penarikan izin publikasi foto, atau penghapusan data pribadi kapan saja melalui Sekretaris DDPE di email resmi info@ddpe.my.id dengan mencantumkan nama dan nomor referensi pendaftaran.",
         "image": "",
         "alt": "",
-        "button": "dutadigitalpapuaemasddpe@gmail.com",
-        "href": "mailto:dutadigitalpapuaemasddpe@gmail.com",
+        "button": "info@ddpe.my.id",
+        "href": "mailto:info@ddpe.my.id",
         "cards": []
       },
       {
         "id": "section-5",
         "title": "Keamanan dan perubahan",
-        "text": "DDPE menerapkan pembatasan akses pada aplikasi dan database sesuai konfigurasi yang tersedia. Isi kebijakan ini perlu ditinjau berkala dan diperbarui saat alur atau penggunaan data berubah. Versi ini belum menjadi bukti persetujuan kebijakan oleh pengelola.",
+        "text": "DDPE menerapkan pembatasan hak akses berbasis peran (Row Level Security) pada aplikasi dan basis data, serta tunduk pada pemeriksaan berkala oleh Pengawas Perkumpulan Karsa Muda Indonesia. Kebijakan ini diperbarui bila terdapat penyesuaian alur program atau ketentuan hukum yang berlaku.",
         "image": "",
         "alt": "",
         "button": "",
@@ -636,7 +636,7 @@
       {
         "id": "section-2",
         "title": "Membaca dokumentasi dengan konteks",
-        "text": "Foto-foto ini merupakan dokumentasi yang tersedia dalam arsip DDPE. Dokumentasi survei dan persiapan dibedakan dari pelaksanaan program secara keseluruhan. Tanggal, nama kegiatan, hasil, serta pihak yang terlibat perlu mengikuti artikel atau catatan resmi yang menyertai publikasi. Karena rincian seluruh album belum tersedia, halaman ini tidak menyusun urutan kejadian atau mengklaim jumlah peserta dan dampak. Buka berita terbit untuk membaca cerita kegiatan yang telah disampaikan melalui redaksi.",
+        "text": "Foto-foto ini merupakan dokumentasi resmi arsip DDPE yang dikelola Divisi Publikasi, Desain & Dokumentasi (PDD), mencakup aksi lapangan, lokakarya, dan pertemuan bersama mitra. Kunjungi halaman Berita DDPE untuk membaca cerita lengkap setiap kegiatan.",
         "image": "",
         "alt": "",
         "button": "",
@@ -662,7 +662,7 @@
       {
         "id": "section-2",
         "title": "Membaca dokumentasi dengan konteks",
-        "text": "Foto-foto ini merupakan dokumentasi yang tersedia dalam arsip DDPE. Dokumentasi survei dan persiapan dibedakan dari pelaksanaan program secara keseluruhan. Tanggal, nama kegiatan, hasil, serta pihak yang terlibat perlu mengikuti artikel atau catatan resmi yang menyertai publikasi. Karena rincian seluruh album belum tersedia, halaman ini tidak menyusun urutan kejadian atau mengklaim jumlah peserta dan dampak. Buka berita terbit untuk membaca cerita kegiatan yang telah disampaikan melalui redaksi.",
+        "text": "Foto-foto ini merupakan dokumentasi resmi arsip DDPE dari kegiatan lapangan, persiapan program, dan pertemuan bersama mitra. Untuk membaca latar belakang, tanggal, lokasi, serta cerita lengkap di balik setiap dokumentasi, silakan kunjungi halaman Berita DDPE.",
         "image": "",
         "alt": "",
         "button": "",
@@ -688,7 +688,7 @@
       {
         "id": "section-2",
         "title": "Nilai dalam bekerja",
-        "text": "Program sebelum seremoni: kegiatan perlu memiliki tujuan, penerima manfaat, dan alasan yang jelas sebelum pelaksanaannya diumumkan.\n\nKualitas dan pembelajaran sebelum jumlah: keberhasilan tidak hanya dilihat dari banyaknya peserta atau kegiatan, tetapi juga dari proses, manfaat, dan hal yang dapat diperbaiki.\n\nIntegritas dan tanggung jawab: setiap kontribusi perlu dilakukan secara jujur, menghormati pihak yang terlibat, dan dievaluasi dengan terbuka.\n\nMembangun fondasi sebelum memperluas jangkauan: sistem kerja, pembagian peran, dan kesiapan program perlu diperkuat agar pengembangan dapat dilakukan secara bertahap.",
+        "text": "Program sebelum seremoni: setiap kegiatan harus memiliki tujuan, penerima manfaat, dan rancangan manfaat yang jelas sebelum diumumkan.\n\nKualitas sebelum jumlah: keberhasilan dinilai dari proses belajar, dampak nyata bagi peserta, dan perbaikan berkelanjutan — bukan sekadar banyaknya acara.\n\nIntegritas & tanggung jawab: setiap amanah dijalankan secara jujur, transparan, saling menghormati, serta patuh pada pelindungan anak dan pengawasan yang jelas.\n\nFondasi sebelum memperluas jangkauan: tata kelola, pembagian peran, dan kesiapan program diperkuat terlebih dahulu di Kabupaten Mimika sebelum perluasan bertahap ke wilayah lain di Tanah Papua.",
         "image": "",
         "alt": "",
         "button": "",
@@ -698,7 +698,7 @@
       {
         "id": "section-3",
         "title": "Menghubungkan kecakapan dengan kontribusi",
-        "text": "Arah DDPE menghubungkan kemampuan pemuda memahami teknologi dengan kesempatan untuk belajar, berkarya, dan berkontribusi. Literasi digital memberikan dasar untuk menilai informasi, menjaga privasi, dan mengambil keputusan secara bertanggung jawab.\n\nInovasi digital memperluas ruang itu melalui pengembangan gagasan yang mempertimbangkan kebutuhan masyarakat. Kedua fokus tersebut perlu berjalan dengan integritas serta pembelajaran yang berkelanjutan. Tujuan ini merupakan arah organisasi, bukan klaim hasil yang sudah dicapai atau ukuran dampak yang telah dihitung.",
+        "text": "Dengan semboyan \"Belajar. Berkarya. Berkontribusi.\", DDPE — sebagai Sayap Gerakan di bawah naungan Perkumpulan Karsa Muda Indonesia — menghubungkan kecakapan literasi digital dengan keberanian melahirkan karya nyata bagi masyarakat.\n\nPilar DLDPE membekali pemuda agar kritis memilah informasi, menjaga privasi, dan beretika dalam memanfaatkan teknologi maupun AI. Pilar DIDPE membuka ruang kolaborasi untuk merancang gagasan serta prototipe sederhana yang berangkat dari persoalan nyata di Kabupaten Mimika, Provinsi Papua Tengah, dan Tanah Papua.",
         "image": "",
         "alt": "",
         "button": "",
@@ -839,7 +839,7 @@
           {
             "id": "card-1",
             "title": "Kepengurusan DLDPE",
-            "text": "Tata kelola\n\nKenali fungsi dan hubungan kerja pilar dengan organisasi induk.",
+            "text": "Tata kelola\n\nKenali susunan pengurus pilar DDPE periode 2026–2029 serta hubungannya dengan BPH dan 3 Divisi.",
             "image": "",
             "alt": "",
             "button": "Kepengurusan DLDPE",
@@ -971,7 +971,7 @@
           {
             "id": "card-1",
             "title": "Kepengurusan DIDPE",
-            "text": "Tata kelola\n\nKenali fungsi dan hubungan kerja pilar dengan organisasi induk.",
+            "text": "Tata kelola\n\nKenali susunan pengurus pilar DDPE periode 2026–2029 serta hubungannya dengan BPH dan 3 Divisi.",
             "image": "",
             "alt": "",
             "button": "Kepengurusan DIDPE",

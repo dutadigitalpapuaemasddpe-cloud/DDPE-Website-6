@@ -72,7 +72,7 @@
       "  @media print { body { background: #fff; padding: 0; } .toolbar { display: none !important; } .sheet { box-shadow: none; padding: 0; max-width: none; } }\n" +
       "</style>\n</head>\n<body>\n" +
       "<div class=\"toolbar\">\n" +
-      "  <div><strong>Surat Izin Orang Tua / Wali (Usia &lt; 17 Tahun)</strong><br/><span style=\"font-size:12px;opacity:.88;\">Cetak / Simpan PDF → Tanda tangani → Kirim foto/scan &amp; serahkan ke Panitia sebelum 25 Januari 2027.</span></div>\n" +
+      "  <div><strong>Surat Izin Orang Tua / Wali (Usia &lt; 18 Tahun)</strong><br/><span style=\"font-size:12px;opacity:.88;\">Cetak / Simpan PDF → Tanda tangani → Kirim foto/scan &amp; serahkan ke Panitia sebelum 25 Januari 2027.</span></div>\n" +
       "  <button type=\"button\" onclick=\"window.print()\">🖨️ Cetak / Simpan PDF</button>\n" +
       "</div>\n" +
       "<div class=\"sheet\">\n" +
@@ -80,8 +80,8 @@
       "    <img src=\"" + esc(logoUrl) + "\" alt=\"Logo DDPE\"/>\n" +
       "    <div class=\"kop-text\">\n" +
       "      <h1>Duta Digital Papua Emas (DDPE)</h1>\n" +
-      "      <p>Unit Khusus Wilayah Papua · Karsa Muda Indonesia (KAMI)</p>\n" +
-      "      <p>Mimika, Papua Tengah · Website: www.ddpe.my.id · Email: info@ddpe.my.id · IG: @ddpe.id</p>\n" +
+      "      <p>Sayap Gerakan di bawah naungan Perkumpulan Karsa Muda Indonesia</p>\n" +
+      "      <p>Kabupaten Mimika, Provinsi Papua Tengah · www.ddpe.my.id · info@ddpe.my.id · IG: @ddpe.id</p>\n" +
       "    </div>\n" +
       "  </div>\n" +
       "  <div class=\"doc-title\">\n" +
@@ -101,11 +101,11 @@
       "    <tr><td class=\"lbl\">Tanggal Lahir / Usia</td><td class=\"sep\">:</td><td>" + esc(formatDateId(data.birth_date)) + (data.age ? " (" + esc(data.age) + " tahun)" : "") + "</td></tr>\n" +
       "    <tr><td class=\"lbl\">Asal Sekolah / Instansi</td><td class=\"sep\">:</td><td>" + esc(data.school_or_institution || "....................................................") + "</td></tr>\n" +
       "    <tr><td class=\"lbl\">Nomor WhatsApp / Email</td><td class=\"sep\">:</td><td>" + esc([data.whatsapp, data.email].filter(Boolean).join(" / ") || "....................................................") + "</td></tr>\n" +
-      "    <tr><td class=\"lbl\">Jalur Program Pilihan</td><td class=\"sep\">:</td><td><strong>" + esc(trackTitle) + "</strong> (Masa Jabatan 3 Bulan)</td></tr>\n" +
+      "    <tr><td class=\"lbl\">Jalur Program Pilihan</td><td class=\"sep\">:</td><td><strong>" + esc(trackTitle) + "</strong> (Peserta Program · 3 Bulan Masa Aktif + 1 Bulan Serah Terima)</td></tr>\n" +
       (data.reference ? "    <tr><td class=\"lbl\">Nomor Referensi Pendaftaran</td><td class=\"sep\">:</td><td><strong>" + esc(data.reference) + "</strong></td></tr>\n" : "") +
       "  </table>\n" +
-      "  <p>Untuk mengikuti seluruh rangkaian seleksi dan, apabila dinyatakan lolos, menjalankan amanah sebagai <strong>" + esc(trackTitle) + "</strong> selama masa jabatan <strong>3 (tiga) bulan</strong> yang diselenggarakan oleh komunitas Duta Digital Papua Emas (DDPE), meliputi pembekalan materi literasi/inovasi digital, kegiatan kolaborasi, serta aksi gerakan pemuda yang positif, edukatif, dan bertanggung jawab.</p>\n" +
-      "  <p>Saya juga menyetujui pihak panitia DDPE menghubungi saya melalui nomor kontak di atas untuk keperluan verifikasi persetujuan orang tua/wali apabila diperlukan.</p>\n" +
+      "  <p>Untuk mengikuti seluruh rangkaian seleksi dan, apabila dinyatakan lolos, berpartisipasi sebagai Peserta Program <strong>" + esc(trackTitle) + "</strong> selama <strong>3 (tiga) bulan masa aktif + 1 (satu) bulan serah terima</strong> yang diselenggarakan oleh Duta Digital Papua Emas (DDPE) di bawah naungan Perkumpulan Karsa Muda Indonesia, meliputi pembekalan materi literasi/inovasi digital, kegiatan kolaborasi, serta aksi gerakan pemuda yang positif, edukatif, dan bertanggung jawab.</p>\n" +
+      "  <p>Saya juga menyetujui pihak panitia DDPE menghubungi saya melalui nomor kontak di atas untuk keperluan verifikasi persetujuan orang tua/wali serta persetujuan publikasi dokumentasi kegiatan yang melibatkan anak/tanggungan saya apabila diperlukan.</p>\n" +
       "  <p>Demikian surat izin ini saya buat dengan penuh kesadaran tanpa paksaan dari pihak mana pun agar dapat dipergunakan sebagaimana mestinya.</p>\n" +
       "  <div class=\"sigs\">\n" +
       "    <div class=\"sig-col\">\n" +

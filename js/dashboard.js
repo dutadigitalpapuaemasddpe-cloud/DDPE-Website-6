@@ -1005,15 +1005,19 @@
 
   let leadershipData={members:[]},leadershipVersion=null;
   const leadershipForm=document.getElementById('leadership-form'),leadershipFeedback=document.getElementById('leadership-feedback');
-  function newLeader(){leadershipForm.reset();leadershipForm.elements.id.value='';leadershipForm.elements.period_start.value=2026;leadershipForm.elements.period_end.value=2028;leadershipForm.elements.order.value=leadershipData.members.length+1;leadershipForm.elements.name.required=true;document.getElementById('leadership-photo-preview').hidden=true;}
+  const UNIT_LABELS={induk:'BPH DDPE (DP-BPH)',divisi:'3 Divisi Pendukung (DP-DIV)',dldpe:'DLDPE · Pilar 1 (DL)',didpe:'DIDPE · Pilar 2 (DI)',amex:'AMEX · Unit Relawan (AX)'};
+  function newLeader(){leadershipForm.reset();leadershipForm.elements.id.value='';leadershipForm.elements.period_start.value=2026;leadershipForm.elements.period_end.value=2029;leadershipForm.elements.order.value=leadershipData.members.length+1;leadershipForm.elements.name.required=true;if(leadershipForm.elements.needs_ktp_name)leadershipForm.elements.needs_ktp_name.checked=false;document.getElementById('leadership-photo-preview').hidden=true;}
   function showLeadershipPhoto(value){const image=document.getElementById('leadership-photo-preview');const url=DDPEEditorial.url(value,true);image.hidden=!url;if(url)image.src=url;}
   async function persistLeadership(next){const result=await adminRequest('/api/admin',{method:'POST',body:{action:'save_leadership',leadership:next,version:leadershipVersion}});if(!result.saved)throw Error('Data belum tersimpan.');renderLeadership(await adminRequest('/api/admin?view=leadership'));}
   function renderLeadership(result){
     leadershipData=result.leadership || {members:[]};leadershipVersion=result.version || null;
     const list=document.getElementById('leadership-list');list.replaceChildren();
-    ['induk','dldpe','didpe'].forEach(unit=>{list.append(node('h3',unit==='induk'?'Pengurus Induk':unit.toUpperCase()));const rows=leadershipData.members.filter(m=>m.unit===unit).sort((a,b)=>a.order-b.order);if(!rows.length)list.append(node('p','Belum ada posisi pada unit ini. Tambahkan melalui formulir.'));rows.forEach(m=>{
-      const item=node('article',null,'site-admin-item');item.append(node('strong',m.name || m.role),node('p',m.role+' · '+m.period_start+'–'+m.period_end+' · '+(m.status==='active'?'Terisi':m.status==='selection'?'Dalam Tahap Pemilihan':'Terbuka')));
-      item.append(button('Edit',()=>{newLeader();Object.entries(m).forEach(([k,v])=>{if(leadershipForm.elements[k])leadershipForm.elements[k].value=v;});leadershipForm.elements.name.required=m.status==='active';showLeadershipPhoto(m.photo);leadershipForm.elements.name.focus();}),button('Hapus',async()=>{if(!confirm('Hapus '+(m.name || m.role)+' dari direktori publik?'))return;try{await persistLeadership({members:leadershipData.members.filter(x=>x.id!==m.id)});newLeader();setMessage(leadershipFeedback,'Data pengurus dihapus.','success');}catch(err){setMessage(leadershipFeedback,err.message,'error');}}));list.append(item);
+    ['induk','divisi','dldpe','didpe','amex'].forEach(unit=>{list.append(node('h3',UNIT_LABELS[unit]));const rows=leadershipData.members.filter(m=>m.unit===unit).sort((a,b)=>a.order-b.order);if(!rows.length)list.append(node('p','Belum ada posisi pada unit ini. Tambahkan melalui formulir.'));rows.forEach(m=>{
+      const item=node('article',null,'site-admin-item');
+      const title=node('strong',(m.code?'['+m.code+'] ':'')+(m.name || m.role));
+      if(m.needs_ktp_name){const flag=node('span','Lengkapi nama KTP');flag.style.cssText='display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:700;vertical-align:middle';title.append(flag);}
+      item.append(title,node('p',m.role+' · '+m.period_start+'–'+m.period_end+' · '+(m.status==='active'?'Terisi':m.status==='selection'?'Dalam Tahap Pemilihan':'Belum Terisi')));
+      item.append(button('Edit',()=>{newLeader();Object.entries(m).forEach(([k,v])=>{if(k==='needs_ktp_name'&&leadershipForm.elements.needs_ktp_name)leadershipForm.elements.needs_ktp_name.checked=Boolean(v);else if(leadershipForm.elements[k]&&typeof v!=='object')leadershipForm.elements[k].value=v;});leadershipForm.elements.name.required=m.status==='active';showLeadershipPhoto(m.photo);leadershipForm.elements.name.focus();}),button('Hapus',async()=>{if(!confirm('Hapus '+(m.name || m.role)+' dari direktori publik?'))return;try{await persistLeadership({members:leadershipData.members.filter(x=>x.id!==m.id)});newLeader();setMessage(leadershipFeedback,'Data pengurus dihapus.','success');}catch(err){setMessage(leadershipFeedback,err.message,'error');}}));list.append(item);
     });});
   }
   leadershipForm.elements.status.onchange=()=>{leadershipForm.elements.name.required=leadershipForm.elements.status.value==='active';};
@@ -1025,6 +1029,8 @@
     try{const raw=Object.fromEntries(new FormData(leadershipForm));if(Number(raw.period_end)<Number(raw.period_start))throw Error('Tahun akhir masa bakti harus sama atau setelah tahun awal.');
       if(raw.upload && raw.upload.size){const asset=await uploadImage(raw.upload,raw.alt || 'Foto profil '+raw.name);raw.photo=asset.url;raw.alt=asset.alt;}
       delete raw.upload;raw.id=raw.id || 'person-'+crypto.randomUUID();['level','order','period_start','period_end'].forEach(k=>raw[k]=Number(raw[k]));
+      if(leadershipForm.elements.needs_ktp_name && leadershipForm.elements.needs_ktp_name.checked)raw.needs_ktp_name=true;else delete raw.needs_ktp_name;
+      const existing=leadershipData.members.find(m=>m.id===raw.id);if(existing&&Array.isArray(existing.badges))raw.badges=existing.badges;
       const next=leadershipData.members.filter(m=>m.id!==raw.id).concat(raw);await persistLeadership({members:next});newLeader();setMessage(leadershipFeedback,'Kepengurusan tersimpan dan tersedia di direktori publik.','success');
     }catch(err){setMessage(leadershipFeedback,err.message,'error');}finally{submit.disabled=false;}
   };

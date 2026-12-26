@@ -23,7 +23,7 @@
       "mega.aboutVision": "Visi dan Misi",
       "mega.aboutPillars": "Dua Pilar DDPE",
       "mega.aboutLeadership": "Kepengurusan",
-      "mega.aboutCore": "Pengurus Induk",
+      "mega.aboutCore": "BPH & 3 Divisi",
       "mega.aboutDldpe": "Pengurus DLDPE",
       "mega.aboutDidpe": "Pengurus DIDPE",
       "mega.aboutCollaboration": "Kolaborasi",
@@ -708,7 +708,7 @@
         if(pageKey==='agenda.html'){const old=document.getElementById('amex');if(old)old.hidden=true;}
         if(pageKey==='index.html'){const old=document.querySelector('.portal-event');if(old)old.hidden=true;}
       }
-    }catch(_){const directoryState=document.getElementById('leadership-state');if(directoryState)directoryState.textContent='Pembaruan direktori belum dapat dimuat. Susunan awal 2026–2028 ditampilkan.';const state=document.querySelector('[data-cms-events] [role=status]');if(state)state.textContent='Agenda belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.';}
+    }catch(_){const directoryState=document.getElementById('leadership-state');if(directoryState)directoryState.textContent='Pembaruan direktori belum dapat dimuat. Susunan resmi 2026–2029 ditampilkan.';const state=document.querySelector('[data-cms-events] [role=status]');if(state)state.textContent='Agenda belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.';}
   }
 
   var year = document.querySelector("[data-current-year]");
