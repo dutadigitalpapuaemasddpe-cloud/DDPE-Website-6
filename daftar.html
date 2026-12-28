@@ -382,10 +382,10 @@
      </div>
     </aside>
    </div>
-   <div class="b1-preview-banner" hidden="" id="preview-banner">
+    <div class="b1-preview-banner" hidden="" id="preview-banner">
     <div>
      <strong>Mode Uji Coba / Testimoni Panitia (Pra-Rilis)</strong>
-     <p>Formulir publik dibuka otomatis pada <strong>Senin, 28 Desember 2026 pukul 00:00 WIT</strong>. Pengiriman di mode ini hanya simulasi untuk pengujian alur, Twibbon, dan Surat Izin Orang Tua.</p>
+     <p>Formulir publik dibuka otomatis pada <strong>Selasa, 29 Desember 2026 pukul 00:00 WIT</strong>. Pengiriman di mode ini hanya simulasi untuk pengujian alur, Twibbon, dan Surat Izin Orang Tua.</p>
     </div>
     <span class="b1-pill">Preview Batch 1</span>
    </div>
@@ -414,13 +414,13 @@
       <input autocomplete="off" id="website" name="website" tabindex="-1"/>
      </div>
 
-     <!-- STEP 1: FOLLOW INSTAGRAM & BUKTI FOLLOW -->
+     <!-- STEP 1: FOLLOW INSTAGRAM, KOMEN GASS!!🔥 & TAG 3 TEMAN -->
      <div class="b1-step-card" hidden="" id="batch1-ig-step">
       <div class="b1-step-header">
        <span class="b1-step-num">1</span>
        <div>
-        <h3>Follow Akun Instagram Resmi DDPE</h3>
-        <p>Wajib follow ketiga akun resmi berikut lalu unggah tangkapan layar (screenshot) bukti follow.</p>
+        <h3>Follow 3 Akun IG, Komen &ldquo;Gass!!🔥&rdquo; &amp; Tag 3 Teman</h3>
+        <p>Wajib follow ketiga akun resmi berikut, berkomentar <strong>&ldquo;Gass!!🔥&rdquo;</strong> sambil tag 3 teman di salah satu postingan pendaftaran, lalu unggah screenshot buktinya.</p>
        </div>
       </div>
       <div class="b1-ig-grid">
@@ -440,6 +440,9 @@
         <a class="b1-ig-btn" href="https://instagram.com/didpe.id" rel="noopener" target="_blank">Follow @didpe.id ↗</a>
        </div>
       </div>
+      <div class="b1-comment-box">
+       <strong>🔥 Syarat Komentar Instagram:</strong> Buka salah satu postingan pendaftaran Batch 1 di <strong>@ddpe.id</strong>, <strong>@dldpe.id</strong>, atau <strong>@didpe.id</strong>, lalu tulis komentar <code>Gass!!🔥</code> dan tag minimal <strong>3 akun teman</strong> kamu!
+      </div>
       <div class="site-form-grid">
        <label>
         Username Instagram Anda
@@ -449,15 +452,19 @@
         Asal Sekolah / Kampus / Instansi / Komunitas
         <input autocomplete="organization" id="school-institution" maxlength="160" name="school_or_institution" placeholder="Contoh: SMA N 1 Mimika / Universitas Cenderawasih"/>
        </label>
+       <label class="site-form-wide">
+        3 Akun Teman yang Di-tag di Komentar &ldquo;Gass!!🔥&rdquo;
+        <input autocomplete="off" id="ig-tagged-friends" maxlength="200" name="ig_tagged_friends" placeholder="Contoh: @teman1, @teman2, @teman3"/>
+       </label>
       </div>
       <div class="b1-upload-box">
        <label for="follow-proof-input" style="font-weight:700;display:block;margin-bottom:0.35rem;">
-        Unggah Screenshot Bukti Follow (@ddpe.id, @dldpe.id, @didpe.id)
+        Unggah Screenshot Bukti Follow 3 Akun IG &amp; Komen &ldquo;Gass!!🔥&rdquo; (Tag 3 Teman)
        </label>
-       <p style="margin:0 0 0.65rem;font-size:0.84rem;color:#5b4d78;">Format JPG/PNG/WebP. Boleh berupa 1 gambar kolase atau screenshot bukti follow akun resmi DDPE.</p>
+       <p style="margin:0 0 0.65rem;font-size:0.84rem;color:#5b4d78;">Format JPG/PNG/WebP. Boleh berupa 1 gambar kolase bukti follow (@ddpe.id, @dldpe.id, @didpe.id) dan komentar &ldquo;Gass!!🔥&rdquo; beserta tag 3 teman.</p>
        <input accept="image/jpeg,image/png,image/webp" id="follow-proof-input" type="file"/>
        <div class="b1-upload-preview" hidden="" id="follow-proof-preview-wrap">
-        <img alt="Pratinjau bukti follow Instagram" id="follow-proof-preview"/>
+        <img alt="Pratinjau bukti follow dan komentar Instagram" id="follow-proof-preview"/>
         <div>
          <strong id="follow-proof-status" style="display:block;font-size:0.85rem;color:#4c1d95;">Siap dikirim</strong>
          <button class="b1-btn-soft" id="follow-proof-clear" style="margin-top:0.35rem;padding:0.35rem 0.7rem;font-size:0.78rem;" type="button">Ganti Gambar</button>
@@ -467,6 +474,10 @@
       <label class="site-checkbox" style="margin-top:0.85rem;">
        <input id="ig-followed-confirmed" name="ig_followed_confirmed" type="checkbox"/>
        <span>Saya sudah mengikuti (follow) akun Instagram <strong>@ddpe.id</strong>, <strong>@dldpe.id</strong>, dan <strong>@didpe.id</strong>.</span>
+      </label>
+      <label class="site-checkbox" style="margin-top:0.5rem;">
+       <input id="ig-comment-confirmed" name="ig_comment_confirmed" type="checkbox"/>
+       <span>Saya sudah berkomentar <strong>&ldquo;Gass!!🔥&rdquo;</strong> dan menandai (tag) 3 teman pada salah satu postingan pendaftaran resmi.</span>
       </label>
      </div>
 
@@ -514,7 +525,7 @@
        <span class="b1-step-num" id="step-data-num">3</span>
        <div>
         <h3>Data Diri, Domisili &amp; Motivasi Calon Duta</h3>
-        <p>Terbuka untuk pelajar SMP/SMA/SMK, mahasiswa, dan pemuda seluruh Papua (usia 14+ tahun). Jangan kirim KTP, NIK, atau nomor rekening.</p>
+        <p>Terbuka untuk pelajar SMP/SMA/SMK, mahasiswa, dan pemuda seluruh Papua (usia 15+ tahun) yang mampu bekerja sama dengan tim/kelompok. Jangan kirim KTP, NIK, atau nomor rekening.</p>
        </div>
       </div>
       <div class="site-form-grid">
@@ -541,7 +552,7 @@
        <label>
         Tanggal lahir
         <input autocomplete="bday" id="birth-date" min="1900-01-01" name="birth_date" required="" type="date"/>
-        <small id="age-hint">Usia dihitung dari tanggal lahir pada hari pendaftaran (WIT). Minimal usia 14+ tahun.</small>
+        <small id="age-hint">Usia dihitung dari tanggal lahir pada hari pendaftaran (WIT). Minimal usia 15+ tahun.</small>
        </label>
        <label>
         Aktivitas saat ini
@@ -572,8 +583,8 @@
         <textarea maxlength="4000" minlength="20" name="motivation" placeholder="Ceritakan alasanmu ingin menjadi Angkatan Pertama (Batch 1) dan dampak yang ingin kamu bawa untuk pemuda Papua..." required="" rows="4"></textarea>
        </label>
        <label class="site-form-wide">
-        Ketersediaan mengikuti jadwal pembekalan &amp; aksi (masa aktif 3 bulan (+ 1 bulan serah terima))
-        <textarea maxlength="1500" name="availability" placeholder="Contoh: Siap aktif di akhir pekan dan pertemuan daring/luring selama 3 bulan masa aktif (+ 1 bulan serah terima)." required="" rows="2"></textarea>
+        Ketersediaan bekerja sama dalam tim &amp; mengikuti jadwal (3 bulan masa aktif + 1 bulan serah terima)
+        <textarea maxlength="1500" name="availability" placeholder="Contoh: Siap bekerja sama dengan tim dan aktif pada jadwal pembekalan daring/luring selama 3 bulan masa aktif (+ 1 bulan serah terima)." required="" rows="2"></textarea>
        </label>
        <label class="site-form-wide">
         Keterampilan (opsional)
@@ -586,10 +597,10 @@
       </div>
      </div>
 
-     <!-- STEP 4: PERSETUJUAN ORANG TUA / WALI & SURAT IZIN OTOMATIS (< 17 TAHUN) -->
+     <!-- STEP 4: PERSETUJUAN ORANG TUA / WALI & SURAT IZIN OTOMATIS (< 18 TAHUN) -->
      <fieldset class="site-guardian" hidden="" id="guardian-section">
       <legend>Persetujuan Orang Tua / Wali &amp; Surat Izin Otomatis</legend>
-      <p class="site-form-notice">Peserta berusia di bawah 18 tahun wajib melengkapi data orang tua/wali. Khusus peserta <strong>di bawah 17 tahun</strong>, sistem otomatis menyediakan <strong>Surat Izin Orang Tua siap cetak</strong> di bawah ini.</p>
+      <p class="site-form-notice">Peserta berusia <strong>di bawah 18 tahun</strong> wajib melengkapi data orang tua/wali dan mencetak <strong>Surat Izin Orang Tua siap cetak</strong> yang otomatis tersedia di bawah ini.</p>
       <div class="site-form-grid">
        <label>
         Nama orang tua / wali
@@ -614,8 +625,8 @@
        </label>
       </div>
       <div class="b1-consent-box" hidden="" id="under17-consent-box">
-       <h4>📄 Surat Izin Orang Tua / Wali Otomatis (Usia di Bawah 17 Tahun)</h4>
-       <p>Karena usia Anda terdeteksi <strong>di bawah 17 tahun</strong>, silakan cetak Surat Izin Orang Tua yang sudah terisi otomatis dengan data Anda, minta tanda tangan orang tua/wali, lalu <strong>kirim foto/scan &amp; serahkan ke panitia DDPE sebelum 25 Januari 2027</strong>.</p>
+       <h4>📄 Surat Izin Orang Tua / Wali Otomatis (Usia di Bawah 18 Tahun)</h4>
+       <p>Karena usia Anda terdeteksi <strong>di bawah 18 tahun</strong>, silakan cetak Surat Izin Orang Tua yang sudah terisi otomatis dengan data Anda, minta tanda tangan orang tua/wali, lalu <strong>kirim foto/scan &amp; serahkan ke panitia DDPE sebelum 25 Januari 2027</strong>.</p>
        <button class="b1-btn-purple" id="print-consent-letter-btn" type="button">🖨️ Cetak / Simpan PDF Surat Izin Orang Tua</button>
       </div>
       <label class="site-checkbox" style="margin-top:0.85rem;">
@@ -629,13 +640,13 @@
      <label class="site-checkbox">
       <input name="data_consent" required="" type="checkbox"/>
       <span>
-       Saya menyetujui data dasar pendaftaran (nama, kontak, domisili, tanggal lahir, dan referensi) diproses untuk rekrutmen serta diringkas dalam notifikasi email kepada pengelola DDPE sesuai kebijakan privasi.
+       Saya menyetujui data dasar pendaftaran (nama, kontak, domisili, tanggal lahir, dan referensi) diproses untuk rekrutmen serta diringkas dalam rekap internal panitia DDPE sesuai kebijakan privasi.
       </span>
      </label>
      <label class="site-checkbox">
       <input name="truthful_statement" required="" type="checkbox"/>
       <span>
-       Saya menyatakan informasi yang diberikan benar dan siap menjalani masa jabatan Duta selama 3 bulan apabila terpilih.
+       Saya menyatakan informasi yang diberikan benar, mampu bekerja sama dalam tim/kelompok, dan siap menjalani program Duta selama 3 bulan masa aktif (+ 1 bulan serah terima) apabila terpilih.
       </span>
      </label>
      <div class="site-form-actions">
@@ -662,7 +673,7 @@
        💬 Gabung Grup WhatsApp Kandidat Sekarang ↗
       </a>
       <button class="b1-btn-gold" hidden="" id="success-print-consent-btn" type="button">
-       🖨️ Cetak Surat Izin Orang Tua (&lt; 17 Thn)
+       🖨️ Cetak Surat Izin Orang Tua (&lt; 18 Thn)
       </button>
      </div>
     </div>

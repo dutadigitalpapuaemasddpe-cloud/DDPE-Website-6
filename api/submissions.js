@@ -65,12 +65,15 @@ function buildExperienceWithMeta(baseExperience, input, hasFollowProof) {
   const meta = [];
   const institution = clean(input.school_or_institution || "", 1, 160);
   const igUser = clean(input.instagram_username || "", 1, 80);
+  const igTagged = clean(input.ig_tagged_friends || "", 1, 200);
   const twibbonUrl = clean(input.twibbon_url || "", 1, 300);
   if (institution) meta.push("Asal Sekolah/Kampus/Instansi: " + institution);
   if (igUser) meta.push("Instagram: " + (igUser.startsWith("@") ? igUser : "@" + igUser));
   if (twibbonUrl) meta.push("Link Twibbon IG: " + twibbonUrl);
   if (input.ig_followed_confirmed === true) meta.push("Konfirmasi Follow @ddpe.id, @dldpe.id, @didpe.id: Ya");
-  if (hasFollowProof) meta.push("Bukti Follow Instagram: Terlampir di arsip panitia (rk-files)");
+  if (input.ig_comment_confirmed === true) meta.push('Konfirmasi Komen "Gass!!🔥" & Tag 3 Teman: Ya');
+  if (igTagged) meta.push("3 Akun Teman yang Di-tag: " + igTagged);
+  if (hasFollowProof) meta.push("Bukti Follow & Komen Instagram: Terlampir di arsip panitia (rk-files)");
   if (meta.length) {
     lines.push("[Data Tambahan Batch 1]\n" + meta.join("\n"));
   }

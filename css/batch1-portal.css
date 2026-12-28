@@ -402,6 +402,41 @@
   filter: brightness(1.06);
 }
 
+.b1-comment-box {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fffbeb 0%, #faf5ff 100%);
+  border: 1.5px solid #f59e0b;
+  color: #2e1065;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.b1-comment-box code {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border-radius: 6px;
+  background: #2e1065;
+  color: #fde68a;
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.b1-syarat-list {
+  margin: 0.75rem 0 1.25rem;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.5rem;
+  color: var(--b1-ink);
+  line-height: 1.55;
+}
+
+.b1-syarat-list li::marker {
+  color: var(--b1-purple-700);
+  font-weight: 700;
+}
+
 .b1-upload-box {
   margin-top: 0.85rem;
   padding: 1rem;

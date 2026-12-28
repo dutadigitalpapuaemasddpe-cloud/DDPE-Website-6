@@ -67,16 +67,52 @@ async function getApplications(user, grants, res, format) {
   const rows = await rest(query);
 
   if (format === "csv") {
-    const fields = ["reference_code", "recruitment_id", "full_name", "email", "whatsapp", "regency", "province", "age", "activity", "status", "created_at"];
-    const csv = [fields.join(",")].concat(rows.map((row) => fields.map((field) => csvCell(row[field])).join(","))).join("\r\n");
+    const csv = buildApplicationsCsv(rows);
     await audit(user.id, "applications_exported", "application", null, { count: rows.length });
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
-    res.setHeader("Content-Disposition", 'attachment; filename="ddpe-lamaran.csv"');
+    res.setHeader("Content-Disposition", 'attachment; filename="ddpe-rekap-pendaftar.csv"');
     res.setHeader("Cache-Control", "no-store");
     return res.end("\uFEFF" + csv);
   }
   return send(res, 200, { applications: rows });
+}
+
+async function getApplicationProof(grants, res, reference) {
+  if (!hasPermission(grants, "application_reviewer")) return send(res, 403, { error: "forbidden" });
+  const safeRef = typeof reference === "string" && /^[A-Za-z0-9_-]{4,40}$/.test(reference.trim()) ? reference.trim() : "";
+  if (!safeRef) return send(res, 400, { error: "invalid_reference" });
+  const ids = await recruitmentScopeIds(grants, "application_reviewer");
+  const rows = await rest("applications?reference_code=eq." + encodeURIComponent(safeRef) + "&select=id,recruitment_id&limit=1");
+  const app = rows && rows[0];
+  if (!app || (ids !== null && !ids.includes(app.recruitment_id))) {
+    return send(res, 404, { error: "application_not_found" });
+  }
+  const settings = config();
+  const candidates = [
+    { ext: "jpg", mime: "image/jpeg" },
+    { ext: "png", mime: "image/png" },
+    { ext: "webp", mime: "image/webp" }
+  ];
+  for (const item of candidates) {
+    const objectPath = "induk/dokumen/pendaftaran/" + safeRef + "-bukti-follow." + item.ext;
+    const response = await fetch(settings.base + "/storage/v1/object/rk-files/" + objectPath, {
+      headers: {
+        apikey: settings.serviceKey,
+        Authorization: "Bearer " + settings.serviceKey
+      },
+      cache: "no-store"
+    });
+    if (response.ok) {
+      const buffer = Buffer.from(await response.arrayBuffer());
+      res.statusCode = 200;
+      res.setHeader("Content-Type", response.headers.get("content-type") || item.mime);
+      res.setHeader("Cache-Control", "no-store");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      return res.end(buffer);
+    }
+  }
+  return send(res, 404, { error: "proof_not_found" });
 }
 
 async function getArticles(grants, res) {
@@ -309,6 +345,7 @@ module.exports = async function admin(req, res) {
       if (req.query && req.query.view === "articles") return await getArticles(grants, res);
       if (req.query && req.query.view === "site_content") return await getSiteContent(grants, res);
       if (req.query && req.query.view === "applications") return await getApplications(user, grants, res, req.query.format);
+      if (req.query && req.query.view === "application_proof") return await getApplicationProof(grants, res, req.query.reference);
       if (req.query && req.query.view === "recruitments") return await getRecruitments(grants, res);
       if (req.query && req.query.view === "permissions") return await getPermissions(user, grants, res);
       if (req.query && req.query.view === "partnerships") return await getPartnerships(grants, res);

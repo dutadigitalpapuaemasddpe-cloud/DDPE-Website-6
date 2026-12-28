@@ -47,7 +47,7 @@
   var stepDataNum = document.getElementById("step-data-num");
 
   var ADULT_AGE = 18;
-  var CONSENT_LETTER_AGE = 17;
+  var CONSENT_LETTER_AGE = 18;
   var WIT_OFFSET_MS = 9 * 3600 * 1000;
   var twibbonStudio = null;
 
@@ -65,8 +65,9 @@
 
   function refreshAge() {
     var age = currentAge();
+    var minRequired = minimumAge !== null ? minimumAge : 15;
     var minor = age !== null && age < ADULT_AGE;
-    var under17 = age !== null && age < CONSENT_LETTER_AGE;
+    var needsLetter = age !== null && age < CONSENT_LETTER_AGE;
     if (guardianSection) {
       guardianSection.hidden = !minor;
       guardianSection.querySelectorAll("input, select").forEach(function (field) {
@@ -74,19 +75,17 @@
       });
     }
     if (under17ConsentBox) {
-      under17ConsentBox.hidden = !under17;
+      under17ConsentBox.hidden = !needsLetter;
     }
     if (!ageHint) return;
     if (age === null) {
-      ageHint.textContent = "Usia dihitung dari tanggal lahir pada hari pendaftaran (WIT). Minimal usia 14+ tahun.";
+      ageHint.textContent = "Usia dihitung dari tanggal lahir pada hari pendaftaran (WIT). Minimal usia " + minRequired + "+ tahun.";
     } else if (minimumAge !== null && age < minimumAge) {
       ageHint.textContent = "Usia Anda " + age + " tahun. Usia minimum program ini " + minimumAge + " tahun.";
-    } else if (under17) {
+    } else if (needsLetter) {
       ageHint.textContent = "Usia Anda " + age + " tahun: wajib persetujuan & cetak Surat Izin Orang Tua (bagian bawah otomatis muncul).";
-    } else if (minor) {
-      ageHint.textContent = "Usia Anda " + age + " tahun: diperlukan persetujuan orang tua/wali.";
     } else {
-      ageHint.textContent = "Usia Anda " + age + " tahun pada hari ini — memenuhi syarat usia 14+ tahun.";
+      ageHint.textContent = "Usia Anda " + age + " tahun pada hari ini — memenuhi syarat usia " + minRequired + "+ tahun.";
     }
   }
 
@@ -149,10 +148,14 @@
     if (stepDataNum) stepDataNum.textContent = isAmbassadorBatch ? "3" : "1";
 
     var igUserInput = document.getElementById("instagram-username");
+    var igTaggedInput = document.getElementById("ig-tagged-friends");
     var igCheckInput = document.getElementById("ig-followed-confirmed");
+    var igCommentCheckInput = document.getElementById("ig-comment-confirmed");
     var twibbonUrlInput = document.getElementById("twibbon-url");
     if (igUserInput) igUserInput.required = isAmbassadorBatch;
+    if (igTaggedInput) igTaggedInput.required = isAmbassadorBatch;
     if (igCheckInput) igCheckInput.required = isAmbassadorBatch;
+    if (igCommentCheckInput) igCommentCheckInput.required = isAmbassadorBatch;
     if (twibbonUrlInput) twibbonUrlInput.required = isAmbassadorBatch;
 
     if (!isAmbassadorBatch) return;
@@ -318,7 +321,7 @@
     activeRecruitment = recruitment;
     recruitmentId = recruitment.id;
     activeTrack = String(recruitment.pillar_id || requestedTrack || "").toLowerCase();
-    minimumAge = Number.isInteger(recruitment.minimum_age) ? recruitment.minimum_age : 14;
+    minimumAge = Number.isInteger(recruitment.minimum_age) ? recruitment.minimum_age : 15;
     isSimulatedPreview = Boolean(simulated);
     recruitmentOpen = true;
 
@@ -337,7 +340,7 @@
       : "Pendaftaran Duta · Angkatan Pertama (Batch 1)";
     document.getElementById("recruitment-details").textContent = [recruitment.scope, recruitment.requirements].filter(Boolean).join("\n\n");
     if (minimumAge !== null) {
-      document.getElementById("recruitment-details").textContent += "\n\nSyarat usia: " + minimumAge + "+ tahun (pelajar SMP/SMA/SMK, mahasiswa, & pemuda seluruh Papua). Peserta di bawah 17 tahun otomatis mendapat Surat Izin Orang Tua siap cetak.";
+      document.getElementById("recruitment-details").textContent += "\n\nSyarat usia: " + minimumAge + "+ tahun (pelajar SMP/SMA/SMK, mahasiswa, & pemuda seluruh Papua). Peserta di bawah 18 tahun otomatis mendapat Surat Izin Orang Tua siap cetak.";
     }
     document.getElementById("recruitment-deadline").textContent = recruitment.closes_at
       ? "Pendaftaran ditutup " + new Date(recruitment.closes_at).toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Jayapura" }) + " WIT."
@@ -402,7 +405,7 @@
     }
     var isAmbassadorBatch = activeTrack === "dldpe" || activeTrack === "didpe";
     if (isAmbassadorBatch && !followProofDataUri) {
-      return showError("Silakan unggah screenshot bukti follow Instagram @ddpe.id, @dldpe.id, dan @didpe.id terlebih dahulu.");
+      return showError("Silakan unggah screenshot bukti follow 3 akun IG (@ddpe.id, @dldpe.id, @didpe.id) & komentar \"Gass!!🔥\" terlebih dahulu.");
     }
 
     var snapshot = collectConsentSnapshot("");
@@ -419,7 +422,7 @@
       button.textContent = "Simulasi Selesai";
       showSuccessPanel(
         fakeRef,
-        "Semua fitur (Bukti Follow IG, Twibbon Gen Z, validasi usia 14+, Surat Izin Orang Tua otomatis, dan tombol Grup WhatsApp) berfungsi normal. Mulai 28 Desember 2026 pukul 00:00 WIT, data pendaftar otomatis tersimpan ke database DDPE.",
+        "Semua fitur (Bukti Follow & Komen \"Gass!!🔥\", Twibbon, validasi usia 15+, Surat Izin Orang Tua otomatis < 18 thn, dan tombol Grup WhatsApp) berfungsi normal. Mulai Selasa, 29 Desember 2026 pukul 00:00 WIT, data pendaftar otomatis tersimpan ke database DDPE & Rekap Google Drive.",
         snapshot
       );
       return;
@@ -434,6 +437,7 @@
     payload.truthful_statement = data.has("truthful_statement");
     payload.guardian_consent = data.has("guardian_consent");
     payload.ig_followed_confirmed = data.has("ig_followed_confirmed");
+    payload.ig_comment_confirmed = data.has("ig_comment_confirmed");
     if (followProofDataUri) payload.follow_proof_image = followProofDataUri;
     delete payload.age;
     if (ageNow >= ADULT_AGE) {
@@ -472,7 +476,7 @@
       feedback.dataset.state = "success";
       showSuccessPanel(
         result.reference,
-        "Simpan nomor referensi ini untuk verifikasi panitia. " + notificationMessage + (snapshot.age !== null && snapshot.age < CONSENT_LETTER_AGE ? " Karena usia kamu di bawah 17 tahun, pastikan mencetak Surat Izin Orang Tua, tanda tangan orang tua/wali, lalu kirim foto/scan & serahkan ke panitia sebelum 25 Januari 2027." : ""),
+        "Simpan nomor referensi ini untuk verifikasi panitia. " + notificationMessage + (snapshot.age !== null && snapshot.age < CONSENT_LETTER_AGE ? " Karena usia kamu di bawah 18 tahun, pastikan mencetak Surat Izin Orang Tua, tanda tangan orang tua/wali, lalu kirim foto/scan & serahkan ke panitia sebelum 25 Januari 2027." : ""),
         snapshot
       );
       form.reset();

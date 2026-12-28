@@ -48,7 +48,7 @@
       "",
       "Sebagai bagian dari Angkatan Pertama (Batch 1), saya " + focusText,
       "",
-      "Ayo pelajar SMP/SMA/SMK, mahasiswa, & pemuda seluruh Papua (usia 14+ tahun), daftar sekarang di www.ddpe.my.id sebelum 25 Januari 2027!",
+      "Ayo pelajar SMP/SMA/SMK, mahasiswa, & pemuda seluruh Papua (usia 15+ tahun), daftar sekarang di www.ddpe.my.id sebelum 25 Januari 2027! Gass!!🔥",
       "",
       "Follow & tag: @ddpe.id @dldpe.id @didpe.id",
       track.hashtag
