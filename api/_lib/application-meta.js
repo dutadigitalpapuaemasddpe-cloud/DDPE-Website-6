@@ -90,7 +90,7 @@ function formatPillarLabel(row) {
   const pillar = String((rec && rec.pillar_id) || "").toLowerCase();
   if (pillar === "dldpe") return "DLDPE (Literasi Digital)";
   if (pillar === "didpe") return "DIDPE (Inovasi Digital)";
-  return (rec && rec.title) || row.recruitment_id || "-";
+  return (rec && rec.title) || row.recruitment_id || "";
 }
 
 const CSV_HEADERS = [
@@ -145,7 +145,7 @@ function buildApplicationsCsv(rows) {
       meta.ig_followed,
       meta.ig_comment_confirmed,
       meta.ig_tagged_friends,
-      meta.follow_proof_note ? "Terlampir (Lihat di Dashboard)" : "-",
+      meta.follow_proof_note ? "Terlampir (Lihat di Dashboard)" : "Belum dilampirkan",
       row.interests || "",
       row.motivation || "",
       row.availability || "",
