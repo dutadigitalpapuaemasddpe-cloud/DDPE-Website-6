@@ -3,7 +3,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { parseApplicationMeta, buildApplicationsCsv, formatPhoneText } = require("../api/_lib/application-meta");
-const applicationsFeed = require("../api/applications-feed");
+const adminHandler = require("../api/admin");
+const applicationsFeed = (req, res) => adminHandler({ ...req, headers: req.headers || {}, query: { ...(req.query || {}), view: "applications_feed" } }, res);
 
 function makeRes() {
   const headers = {};

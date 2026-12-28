@@ -1,8 +1,8 @@
 "use strict";
 
 const crypto = require("node:crypto");
-const { config, rest, send } = require("./_lib/supabase");
-const { buildApplicationsCsv } = require("./_lib/application-meta");
+const { config, rest, send } = require("./supabase");
+const { buildApplicationsCsv } = require("./application-meta");
 
 function tokenMatches(provided, expected) {
   if (typeof provided !== "string" || typeof expected !== "string") return false;

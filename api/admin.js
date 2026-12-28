@@ -7,6 +7,8 @@ const { programMinAge } = require("./_lib/age");
 const editorial = require("../js/editorial");
 const cms = require("./_lib/cms");
 const partners = require("./_lib/partners");
+const { buildApplicationsCsv } = require("./_lib/application-meta");
+const applicationsFeed = require("./_lib/applications-feed");
 const EDITABLE_SITE_PAGES = new Set([
   "index.html", "tentang.html", "struktur.html", "program.html", "kegiatan.html",
   "berita.html", "terlibat.html", "kemitraan.html", "kontak.html", "konsultasi.html",
@@ -315,6 +317,9 @@ async function publishArticle(input, user, grants) {
 }
 
 module.exports = async function admin(req, res) {
+  if (req.method === "GET" && req.query && req.query.view === "applications_feed") {
+    return await applicationsFeed(req, res);
+  }
   if (!sameOrigin(req)) return send(res, 403, { error: "origin_not_allowed" });
   if (!(["GET", "POST", "PATCH"].includes(req.method))) return send(res, 405, { error: "method_not_allowed" });
 

@@ -25,6 +25,10 @@
     {
       "source": "/sitemap-news.xml",
       "destination": "/api/news-sitemap"
+    },
+    {
+      "source": "/api/applications-feed",
+      "destination": "/api/admin?view=applications_feed"
     }
   ]
 }
