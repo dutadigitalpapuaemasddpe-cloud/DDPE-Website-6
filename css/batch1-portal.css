@@ -651,6 +651,11 @@
   transform: translateY(-2px);
 }
 
+.b1-form-column {
+  min-width: 0;
+  width: 100%;
+}
+
 /* Auto-Save Draft Status Bar */
 .b1-draft-bar {
   display: flex;
