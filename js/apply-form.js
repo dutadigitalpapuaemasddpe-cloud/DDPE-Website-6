@@ -373,69 +373,24 @@
       formMinDDPELink.addEventListener("click", prepareMinDDPE);
     }
 
-    // 2. Twibbon Gen Z Studio (100% client-side, never blocks submission)
-    var canvas = document.getElementById("twibbon-canvas");
-    var captionBox = document.getElementById("twibbon-caption-preview");
-    var zoomSlider = document.getElementById("twibbon-zoom");
-    if (canvas && window.DDPETwibbonStudio) {
-      twibbonStudio = window.DDPETwibbonStudio.create({
-        canvas: canvas,
-        track: trackKey,
-        onZoomSync: function (z) { if (zoomSlider) zoomSlider.value = String(z); }
-      });
-      if (captionBox && twibbonStudio) captionBox.textContent = twibbonStudio.getCaption();
-
-      var photoInput = document.getElementById("twibbon-photo-input");
-      var resetBtn = document.getElementById("twibbon-reset-btn");
-      var downloadBtn = document.getElementById("twibbon-download-btn");
-      var copyBtn = document.getElementById("twibbon-copy-caption-btn");
-      var fullNameInput = document.getElementById("full-name");
-
-      if (photoInput && !photoInput.dataset.bound) {
-        photoInput.dataset.bound = "1";
-        photoInput.addEventListener("change", function () {
-          var file = photoInput.files && photoInput.files[0];
-          if (file && twibbonStudio) twibbonStudio.setPhotoFile(file);
-        });
-      }
-      if (zoomSlider && !zoomSlider.dataset.bound) {
-        zoomSlider.dataset.bound = "1";
-        zoomSlider.addEventListener("input", function () {
-          if (twibbonStudio) twibbonStudio.setZoom(zoomSlider.value);
-        });
-      }
-      if (resetBtn && !resetBtn.dataset.bound) {
-        resetBtn.dataset.bound = "1";
-        resetBtn.addEventListener("click", function () {
-          if (twibbonStudio) twibbonStudio.resetPosition();
-        });
-      }
-      if (downloadBtn && !downloadBtn.dataset.bound) {
-        downloadBtn.dataset.bound = "1";
-        downloadBtn.addEventListener("click", function () {
-          if (twibbonStudio) twibbonStudio.download();
-        });
-      }
-      if (copyBtn && !copyBtn.dataset.bound) {
-        copyBtn.dataset.bound = "1";
-        copyBtn.addEventListener("click", async function () {
-          if (!twibbonStudio) return;
-          var text = twibbonStudio.getCaption();
-          try {
-            await navigator.clipboard.writeText(text);
-            copyBtn.textContent = "✅ Caption Disalin!";
-            setTimeout(function () { copyBtn.textContent = "📋 Salin Caption Instagram"; }, 2200);
-          } catch (_err) {
-            window.prompt("Salin caption berikut untuk Instagram:", text);
+    // 2. Twibbon Engine Bersama (3 lapis anti-gagal, non-blocking, flush draf saat pilih foto)
+    if (twibbonStep && window.DDPETwibbonEngine) {
+      if (!twibbonStudio) {
+        twibbonStudio = window.DDPETwibbonEngine.create({
+          root: twibbonStep,
+          track: trackKey,
+          onBeforePickPhoto: function () {
+            flushDraftSave();
           }
         });
+      } else {
+        twibbonStudio.setTrack(trackKey, true);
       }
+      var fullNameInput = document.getElementById("full-name");
       if (fullNameInput && !fullNameInput.dataset.boundTwibbon) {
         fullNameInput.dataset.boundTwibbon = "1";
         fullNameInput.addEventListener("input", function () {
-          if (!twibbonStudio) return;
-          twibbonStudio.setCandidateName(fullNameInput.value);
-          if (captionBox) captionBox.textContent = twibbonStudio.getCaption();
+          if (twibbonStudio) twibbonStudio.setCandidateName(fullNameInput.value);
         });
       }
     }
@@ -484,8 +439,6 @@
         clearFeedback();
         if (twibbonStudio) {
           twibbonStudio.setCandidateName("");
-          var captionBox = document.getElementById("twibbon-caption-preview");
-          if (captionBox) captionBox.textContent = twibbonStudio.getCaption();
         }
       });
     }
@@ -507,6 +460,7 @@
     var waEl = document.getElementById("success-wa-link");
     var minddpeBox = document.getElementById("success-minddpe-box");
     var minddpeLink = document.getElementById("success-minddpe-link");
+    var twibbonSuccessLink = document.getElementById("success-twibbon-link");
     var printSuccessBtn = document.getElementById("success-print-consent-btn");
 
     if (!panel) return;
@@ -524,6 +478,20 @@
     if (minddpeBox) minddpeBox.hidden = !isAmbassadorBatch;
     if (minddpeLink && isAmbassadorBatch) {
       minddpeLink.href = buildMinDDPEUrl(referenceCode, snapshot);
+    }
+
+    if (twibbonSuccessLink) {
+      if (isAmbassadorBatch) {
+        var twParams = new URLSearchParams();
+        twParams.set("pilar", activeTrack);
+        if (snapshot && snapshot.full_name && snapshot.full_name.trim()) {
+          twParams.set("nama", snapshot.full_name.trim());
+        }
+        twibbonSuccessLink.href = "/twibbon?" + twParams.toString();
+        twibbonSuccessLink.hidden = false;
+      } else {
+        twibbonSuccessLink.hidden = true;
+      }
     }
 
     var waInfo = WA_GROUPS[activeTrack];

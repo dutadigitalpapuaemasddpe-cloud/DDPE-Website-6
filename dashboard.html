@@ -210,6 +210,19 @@
 
       <section class="site-dashboard-panel" data-panel="applications" hidden>
         <header class="site-dashboard-panel-head"><div><h2>Rekap Pendaftar Batch 1 &amp; Rekrutmen</h2><p>Data dibaca langsung dari database utama DDPE (Single Source of Truth). Semua jawaban lama dan baru tersimpan permanen — gunakan detail lengkap untuk memeriksa seluruh isian, status bukti WA MinDDPE, dan screenshot lama.</p></div><div class="site-dashboard-actions"><button type="button" class="site-button site-button-outline" data-refresh="applications">Muat ulang</button><button type="button" class="site-button site-button-primary" id="export-applications" data-permission="application_exporter" hidden>Ekspor CSV (UTF-8)</button><a class="site-button site-button-outline" href="https://docs.google.com/spreadsheets/d/19xV_R_X3-Oxoo8AJfVSO6Tf-2a7hdgtiZ0JI-chKbzY/edit" target="_blank" rel="noopener noreferrer">Google Sheets ↗</a></div></header>
+        <div id="rekap-twibbon-bar" class="rekap-twibbon-bar" aria-label="Aksi cepat link Twibbon panitia">
+          <div class="rekap-twibbon-bar-title">
+            <strong>Link Halaman Twibbon Mandiri (Tanpa Isi Ulang Formulir):</strong>
+            <span>Bagikan ke grup kandidat atau kirim langsung ke pendaftar lewat WhatsApp.</span>
+          </div>
+          <div class="rekap-inline-actions">
+            <button type="button" class="site-button site-button-outline rekap-mini-btn" id="copy-twibbon-all" data-copy-twibbon="">Salin Link Twibbon</button>
+            <button type="button" class="site-button site-button-outline rekap-mini-btn" id="copy-twibbon-dldpe" data-copy-twibbon="dldpe">Salin Link DLDPE</button>
+            <button type="button" class="site-button site-button-outline rekap-mini-btn" id="copy-twibbon-didpe" data-copy-twibbon="didpe">Salin Link DIDPE</button>
+            <a class="site-text-link" href="twibbon.html" target="_blank" rel="noopener noreferrer">Buka /twibbon ↗</a>
+            <span id="copy-twibbon-feedback" class="rekap-save-hint" role="status" aria-live="polite"></span>
+          </div>
+        </div>
         <div id="applications-summary" class="rekap-summary" hidden></div>
         <div id="applications-state-banner" class="rekap-state-banner" role="status" aria-live="polite" hidden></div>
         <div class="site-application-filters" aria-label="Filter pendaftar">

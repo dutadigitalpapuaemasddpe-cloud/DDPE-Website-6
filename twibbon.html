@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Twibbon Resmi Duta Batch 1 | Duta Digital Papua Emas</title>
+  <meta name="description" content="Pembuat Twibbon resmi Duta Literasi Digital Papua Emas (DLDPE) dan Duta Inovasi Digital Papua Emas (DIDPE) Batch 1 — tanpa login dan ramah HP." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="canonical" href="https://www.ddpe.my.id/twibbon.html" />
+  <link rel="icon" href="assets/ddpe_logo_web.png" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/site.css" />
+  <link rel="stylesheet" href="css/batch1-portal.css" />
+</head>
+<body class="tw-standalone-body">
+  <header class="tw-standalone-header" id="tw-header">
+    <div class="tw-head-inner">
+      <div class="tw-brand">
+        <img src="assets/ddpe_logo_web.png" alt="Logo DDPE" width="46" height="46" />
+        <div>
+          <h1>Twibbon Resmi Duta Batch 1 — DDPE</h1>
+          <p id="tw-subtitle">Duta Literasi Digital (DLDPE) &amp; Duta Inovasi Digital (DIDPE) Papua Emas</p>
+        </div>
+      </div>
+      <span class="b1-pill">Batch 1 · 2026–2027</span>
+    </div>
+  </header>
+
+  <main class="tw-main" id="twibbon-standalone-root">
+    <p class="tw-greeting" id="tw-greeting" hidden=""></p>
+
+    <div class="tw-toggle-wrap" role="tablist" aria-label="Pilih pilar Twibbon">
+      <button type="button" class="tw-toggle-btn is-active" id="tw-toggle-dldpe" data-pilar="dldpe" role="tab" aria-selected="true">
+        🟣 DLDPE · Duta Literasi Digital
+      </button>
+      <button type="button" class="tw-toggle-btn" id="tw-toggle-didpe" data-pilar="didpe" role="tab" aria-selected="false">
+        🟢 DIDPE · Duta Inovasi Digital
+      </button>
+    </div>
+
+    <div class="tw-steps-strip" aria-label="Alur 3 langkah membuat Twibbon">
+      <div class="tw-step-pill"><b>1</b><span>Pilih &amp; atur posisi/zoom foto</span></div>
+      <div class="tw-step-pill"><b>2</b><span>Simpan Twibbon (3 lapis anti-gagal)</span></div>
+      <div class="tw-step-pill"><b>3</b><span>Salin Caption &amp; Posting di IG</span></div>
+    </div>
+
+    <section class="b1-step-card" style="margin-top:0;">
+      <div class="b1-tw-inapp-banner" data-tw-inapp-banner="" hidden="" role="alert">
+        <p><strong>Buka di Chrome atau Safari:</strong> Agar gambar Twibbon bisa tersimpan ke Galeri, buka halaman ini lewat Chrome atau Safari (klik ikon titik tiga di pojok → Buka di Browser).</p>
+        <button class="b1-tw-inapp-btn" data-tw-inapp-copy="" type="button">Salin Link Halaman</button>
+      </div>
+
+      <div class="b1-twibbon-grid">
+        <div>
+          <div class="b1-twibbon-stage" title="Seret atau cubit foto untuk mengatur posisi dan zoom">
+            <canvas aria-label="Pratinjau Twibbon Resmi Batch 1" data-tw-canvas="" id="standalone-twibbon-canvas"></canvas>
+          </div>
+          <div class="b1-tw-result-card" data-tw-result-wrap="" hidden="">
+            <span class="b1-tw-result-badge">Siap Simpan · Lapis 3 (Tekan Tahan Gambar)</span>
+            <img alt="Hasil Twibbon Batch 1 siap simpan" class="b1-tw-result-img" data-tw-result-img="" src="assets/batch1/twibbon-dldpe-batch1.png" />
+            <p class="b1-tw-result-hint">Jika tombol unduh belum berhasil di HP kamu, tekan tahan gambar Twibbon di atas → pilih Simpan / Download Gambar.</p>
+          </div>
+        </div>
+
+        <div class="b1-twibbon-controls">
+          <div class="b1-control-row">
+            <label class="b1-btn-purple" data-tw-photo-label="" for="standalone-photo-input" style="cursor:pointer;">
+              📷 Pilih Foto Terbaikmu
+            </label>
+            <input accept="image/*" data-tw-photo-input="" hidden="" id="standalone-photo-input" type="file" />
+            <button class="b1-btn-soft" data-tw-reset="" id="standalone-reset-btn" type="button">Reset Posisi</button>
+          </div>
+
+          <label class="b1-slider-label">
+            Perbesar / Perkecil Foto (Geser atau cubit langsung di bingkai)
+            <input data-tw-zoom="" id="standalone-zoom" max="2.6" min="0.6" step="0.02" type="range" value="1" />
+          </label>
+
+          <div class="b1-control-row">
+            <button class="b1-btn-whatsapp b1-tw-share-btn" data-tw-share="" hidden="" id="standalone-share-btn" type="button">📲 Simpan ke Galeri / Bagikan</button>
+            <button class="b1-btn-gold" data-tw-download="" id="standalone-download-btn" type="button">⬇️ Unduh PNG</button>
+            <button class="b1-btn-soft" data-tw-copy-caption="" id="standalone-copy-caption-btn" type="button">📋 Salin Caption Twibbon</button>
+          </div>
+
+          <p aria-live="polite" class="b1-tw-status" data-tw-status="" hidden="" role="status"></p>
+
+          <div class="b1-tw-download-hint" data-tw-download-hint="" hidden="" role="status">
+            File sedang diunduh! Jika tidak muncul di Galeri: pengguna iPhone cek aplikasi <strong>File → Unduhan (Downloads)</strong>; pengguna Android cek <strong>File Saya → Unduhan/Download</strong>.
+          </div>
+
+          <div class="b1-caption-box" data-tw-caption-box="" id="standalone-caption-preview"></div>
+
+          <div class="b1-tw-manual-copy" data-tw-manual-copy="" hidden="">
+            <small>Salin manual teks caption resmi di bawah ini:</small>
+            <textarea data-tw-manual-copy-text="" readonly="" rows="4"></textarea>
+          </div>
+
+          <div class="b1-tw-help-row">
+            <a class="b1-tw-help-link" data-tw-help-link="" href="https://wa.me/6285754264682" id="standalone-help-link" rel="noopener noreferrer" target="_blank">💬 Gagal simpan? Minta bantu MinDDPE ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="tw-footer-cta">
+      <span>Sudah siap mendaftar jadi Duta Digital Papua Emas Batch 1?</span>
+      <a href="daftar.html?track=dldpe" id="tw-register-link">Belum mendaftar? Buka formulir pendaftaran →</a>
+    </div>
+  </main>
+
+  <script defer="" src="js/twibbon-engine.js"></script>
+  <script defer="" src="js/twibbon-page.js"></script>
+</body>
+</html>

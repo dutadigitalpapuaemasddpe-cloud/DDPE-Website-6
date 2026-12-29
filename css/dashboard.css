@@ -707,3 +707,42 @@
   border-radius: 4px;
   display: block;
 }
+.dashboard-body .rekap-twibbon-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--d-line);
+  border-left: 4px solid var(--d-purple);
+  background: var(--d-white);
+}
+.dashboard-body .rekap-twibbon-bar-title {
+  display: grid;
+  gap: 2px;
+  font-size: 13.5px;
+}
+.dashboard-body .rekap-twibbon-bar-title span {
+  color: var(--d-muted);
+  font-size: 12.5px;
+}
+.dashboard-body .rekap-tw-wa-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 2px;
+  border: 1px solid var(--d-purple);
+  background: #f5f3ff;
+  color: var(--d-purple) !important;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.dashboard-body .rekap-tw-wa-link:hover {
+  background: var(--d-purple);
+  color: #fff !important;
+}

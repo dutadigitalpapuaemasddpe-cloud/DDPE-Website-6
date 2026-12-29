@@ -431,6 +431,35 @@
     return digits;
   }
 
+  function buildTwibbonShareUrl(pilar, fullName) {
+    var base = "https://www.ddpe.my.id/twibbon";
+    var qs = new URLSearchParams();
+    var p = String(pilar || "").trim().toLowerCase();
+    if (p === "dldpe" || p === "didpe") qs.set("pilar", p);
+    var cleanName = String(fullName || "").replace(/[\r\n\t]+/g, " ").trim().slice(0, 80);
+    if (cleanName) qs.set("nama", cleanName);
+    var qStr = qs.toString();
+    return qStr ? base + "?" + qStr : base;
+  }
+
+  function buildApplicantTwibbonWaUrl(row) {
+    var phone = normalizeWaPhone(row && row.whatsapp);
+    if (!phone) return "";
+    var rec = Array.isArray(row.recruitment) ? row.recruitment[0] : row.recruitment;
+    var pillar = rec && rec.pillar_id ? String(rec.pillar_id).toLowerCase() : "";
+    var pillarLabel = pillar === "didpe" ? "DIDPE" : pillar === "dldpe" ? "DLDPE" : "Duta Batch 1";
+    var twibbonUrl = buildTwibbonShareUrl(pillar, row.full_name);
+    var text = [
+      "Halo " + (row.full_name || "Kak") + "! Terima kasih sudah mendaftar Duta Digital Papua Emas Batch 1 (ID: " + (row.reference_code || "-") + ").",
+      "",
+      "Bila belum sempat membuat atau menyimpan Twibbon resmi " + pillarLabel + ", kamu bisa langsung pasangkan fotomu tanpa isi ulang formulir lewat tautan khusus berikut:",
+      twibbonUrl,
+      "",
+      "Tips: buka link lewat Chrome atau Safari agar gambar langsung tersimpan ke Galeri. Terima kasih! — MinDDPE"
+    ].join("\n");
+    return "https://wa.me/" + phone + "?text=" + encodeURIComponent(text);
+  }
+
   function parseBatch1Meta(rawExperience) {
     var text = typeof rawExperience === "string" ? rawExperience : "";
     var marker = "[Data Tambahan Batch 1]";
@@ -687,6 +716,15 @@
       waBtn.target = "_blank";
       waBtn.rel = "noopener noreferrer";
       waRow.appendChild(waBtn);
+
+      var twibbonWaUrl = buildApplicantTwibbonWaUrl(row);
+      if (twibbonWaUrl) {
+        var twWaBtn = node("a", "🖼️ Kirim Link Twibbon via WA ↗", "rekap-tw-wa-link");
+        twWaBtn.href = twibbonWaUrl;
+        twWaBtn.target = "_blank";
+        twWaBtn.rel = "noopener noreferrer";
+        waRow.appendChild(twWaBtn);
+      }
     }
     var mailBtn = node("a", "Kirim Email ↗", "site-button site-button-outline rekap-mini-btn");
     mailBtn.href = "mailto:" + encodeURIComponent(row.email) + "?subject=" + encodeURIComponent("Pendaftaran DDPE Batch 1 (" + row.reference_code + ")") + "&body=" + encodeURIComponent(msg);
@@ -922,6 +960,15 @@
         chatWa.target = "_blank";
         chatWa.rel = "noopener noreferrer";
         waActions.appendChild(chatWa);
+
+        var rowTwibbonWaUrl = buildApplicantTwibbonWaUrl(row);
+        if (rowTwibbonWaUrl) {
+          var rowTwWa = node("a", "Kirim Link Twibbon via WA ↗", "rekap-tw-wa-link");
+          rowTwWa.href = rowTwibbonWaUrl;
+          rowTwWa.target = "_blank";
+          rowTwWa.rel = "noopener noreferrer";
+          waActions.appendChild(rowTwWa);
+        }
       }
       waActions.appendChild(hintEl);
       proofBox.appendChild(waActions);
@@ -1175,6 +1222,45 @@
     if (!el) return;
     el.addEventListener("input", function () { renderApplications(applicationRows); });
     el.addEventListener("change", function () { renderApplications(applicationRows); });
+  });
+
+  function copyQuickLink(url) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      return navigator.clipboard.writeText(url).then(function () { return true; }, function () { return false; });
+    }
+    return Promise.resolve(false);
+  }
+  function copyQuickLinkFallback(url) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = url;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return Boolean(ok);
+    } catch (_err) {
+      return false;
+    }
+  }
+  var twibbonFeedbackTimer = null;
+  document.querySelectorAll("[data-copy-twibbon]").forEach(function (button) {
+    button.addEventListener("click", async function () {
+      var pilar = (button.getAttribute("data-copy-twibbon") || "").trim().toLowerCase();
+      var url = buildTwibbonShareUrl(pilar, "");
+      var feedbackEl = document.getElementById("copy-twibbon-feedback");
+      var copied = await copyQuickLink(url);
+      if (!copied) copied = copyQuickLinkFallback(url);
+      var label = pilar === "dldpe" ? "Link DLDPE" : pilar === "didpe" ? "Link DIDPE" : "Link Twibbon";
+      if (feedbackEl) {
+        feedbackEl.textContent = copied ? (label + " tersalin: " + url) : ("Salin manual: " + url);
+        clearTimeout(twibbonFeedbackTimer);
+        twibbonFeedbackTimer = setTimeout(function () { feedbackEl.textContent = ""; }, 4500);
+      }
+    });
   });
 
   loginForm.addEventListener("submit", async function (event) {

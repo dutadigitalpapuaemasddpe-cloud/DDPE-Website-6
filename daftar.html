@@ -490,36 +490,60 @@
       </label>
      </div>
 
-     <!-- STEP 2: TWIBBON GEN Z STUDIO -->
+     <!-- STEP 2: TWIBBON RESMI BATCH 1 (SHARED TWIBBON ENGINE · 3 LAPIS ANTI-GAGAL) -->
      <div class="b1-step-card" hidden="" id="batch1-twibbon-step">
       <div class="b1-step-header">
        <span class="b1-step-num">2</span>
        <div>
         <h3>Buat &amp; Posting Twibbon Resmi Batch 1</h3>
-        <p>Pasang fotomu di bingkai resmi bernuansa Papua (Ungu untuk DLDPE, Hijau untuk DIDPE), unduh PNG HD, lalu posting ke Instagram Feed/Story dan tag @ddpe.id, @dldpe.id, @didpe.id. Foto diproses langsung di perangkatmu dan tidak memperlambat pengiriman formulir.</p>
+        <p>Pasang fotomu di bingkai resmi bernuansa Papua (Ungu untuk DLDPE, Hijau untuk DIDPE), simpan gambar PNG, lalu posting ke Instagram Feed/Story dan tag @ddpe.id, @dldpe.id, @didpe.id.</p>
        </div>
       </div>
+      <p class="b1-tw-optional-note">Mau kirim formulir dulu dan buat Twibbon nanti? Boleh langsung lanjut kirim—nanti kamu tetap bisa buka tautan khusus Twibbon tanpa isi ulang formulir.</p>
+      <div class="b1-tw-inapp-banner" data-tw-inapp-banner="" hidden="" role="alert">
+       <p><strong>Buka di Chrome atau Safari:</strong> Agar gambar Twibbon bisa tersimpan ke Galeri, buka halaman ini lewat Chrome atau Safari (klik ikon titik tiga di pojok → Buka di Browser).</p>
+       <button class="b1-tw-inapp-btn" data-tw-inapp-copy="" type="button">Salin Link Halaman</button>
+      </div>
       <div class="b1-twibbon-grid">
-       <div class="b1-twibbon-stage" title="Seret foto untuk mengatur posisi">
-        <canvas aria-label="Pratinjau Twibbon Batch 1" id="twibbon-canvas"></canvas>
+       <div>
+        <div class="b1-twibbon-stage" title="Seret atau cubit foto untuk mengatur posisi dan zoom">
+         <canvas aria-label="Pratinjau Twibbon Batch 1" data-tw-canvas="" id="twibbon-canvas"></canvas>
+        </div>
+        <div class="b1-tw-result-card" data-tw-result-wrap="" hidden="">
+         <span class="b1-tw-result-badge">Siap Simpan · Lapis 3 (Tekan Tahan Gambar)</span>
+         <img alt="Hasil Twibbon Batch 1 siap simpan" class="b1-tw-result-img" data-tw-result-img="" src="assets/batch1/twibbon-dldpe-batch1.png"/>
+         <p class="b1-tw-result-hint">Jika tombol unduh belum berhasil di HP kamu, tekan tahan gambar Twibbon di atas → pilih Simpan / Download Gambar.</p>
+        </div>
        </div>
        <div class="b1-twibbon-controls">
         <div class="b1-control-row">
-         <label class="b1-btn-purple" for="twibbon-photo-input" style="cursor:pointer;">
+         <label class="b1-btn-purple" data-tw-photo-label="" for="twibbon-photo-input" style="cursor:pointer;">
           📷 Pilih Foto Terbaikmu
          </label>
-         <input accept="image/*" hidden="" id="twibbon-photo-input" type="file"/>
-         <button class="b1-btn-soft" id="twibbon-reset-btn" type="button">Reset Posisi</button>
+         <input accept="image/*" data-tw-photo-input="" hidden="" id="twibbon-photo-input" type="file"/>
+         <button class="b1-btn-soft" data-tw-reset="" id="twibbon-reset-btn" type="button">Reset Posisi</button>
         </div>
         <label class="b1-slider-label">
-         Perbesar / Perkecil Foto (Geser foto langsung di gambar)
-         <input id="twibbon-zoom" max="2.6" min="0.6" step="0.02" type="range" value="1"/>
+         Perbesar / Perkecil Foto (Geser atau cubit langsung di bingkai)
+         <input data-tw-zoom="" id="twibbon-zoom" max="2.6" min="0.6" step="0.02" type="range" value="1"/>
         </label>
         <div class="b1-control-row">
-         <button class="b1-btn-gold" id="twibbon-download-btn" type="button">⬇️ Unduh Twibbon PNG (HD)</button>
-         <button class="b1-btn-soft" id="twibbon-copy-caption-btn" type="button">📋 Salin Caption Instagram</button>
+         <button class="b1-btn-whatsapp b1-tw-share-btn" data-tw-share="" hidden="" id="twibbon-share-btn" type="button">📲 Simpan ke Galeri / Bagikan</button>
+         <button class="b1-btn-gold" data-tw-download="" id="twibbon-download-btn" type="button">⬇️ Unduh PNG</button>
+         <button class="b1-btn-soft" data-tw-copy-caption="" id="twibbon-copy-caption-btn" type="button">📋 Salin Caption Twibbon</button>
         </div>
-        <div class="b1-caption-box" id="twibbon-caption-preview"></div>
+        <p aria-live="polite" class="b1-tw-status" data-tw-status="" hidden="" role="status"></p>
+        <div class="b1-tw-download-hint" data-tw-download-hint="" hidden="" role="status">
+         File sedang diunduh! Jika tidak muncul di Galeri: pengguna iPhone cek aplikasi <strong>File → Unduhan (Downloads)</strong>; pengguna Android cek <strong>File Saya → Unduhan/Download</strong>.
+        </div>
+        <div class="b1-caption-box" data-tw-caption-box="" id="twibbon-caption-preview"></div>
+        <div class="b1-tw-manual-copy" data-tw-manual-copy="" hidden="">
+         <small>Salin manual teks caption resmi di bawah ini:</small>
+         <textarea data-tw-manual-copy-text="" readonly="" rows="4"></textarea>
+        </div>
+        <div class="b1-tw-help-row">
+         <a class="b1-tw-help-link" data-tw-help-link="" href="https://wa.me/6285754264682" id="twibbon-help-link" rel="noopener noreferrer" target="_blank">💬 Gagal simpan? Minta bantu MinDDPE ↗</a>
+        </div>
         <label style="margin-top:0.25rem;">
          Tautan (Link) Postingan Twibbon di Instagram <small>(opsional — boleh menyusul via MinDDPE)</small>
          <input autocomplete="off" id="twibbon-url" maxlength="300" name="twibbon_url" placeholder="https://www.instagram.com/p/... atau tulis: Sudah posting di IG Story @username" type="text"/>
@@ -692,6 +716,9 @@
       <a class="b1-btn-outline-light" href="#" id="success-wa-link" rel="noopener noreferrer" target="_blank">
        👥 Gabung Grup WhatsApp Kandidat Sekarang ↗
       </a>
+      <a class="b1-btn-outline-light" hidden="" href="twibbon.html" id="success-twibbon-link" rel="noopener noreferrer" target="_blank">
+       🖼️ Buka Halaman Twibbon Saja ↗
+      </a>
       <button class="b1-btn-gold" hidden="" id="success-print-consent-btn" type="button">
        🖨️ Cetak Surat Izin Orang Tua (&lt; 18 Thn)
       </button>
@@ -708,7 +735,7 @@
   </script>
   <script src="js/news-config.js">
   </script>
-  <script defer="" src="js/twibbon-studio.js">
+  <script defer="" src="js/twibbon-engine.js">
   </script>
   <script defer="" src="js/parent-consent-pdf.js">
   </script>

@@ -29,6 +29,10 @@
     {
       "source": "/api/applications-feed",
       "destination": "/api/admin?view=applications_feed"
+    },
+    {
+      "source": "/twibbon",
+      "destination": "/twibbon.html"
     }
   ]
 }
