@@ -114,7 +114,7 @@ test("application remains saved when the email provider is not configured", asyn
       }
     }, res);
     assert.equal(res.statusCode, 201);
-    assert.deepEqual(JSON.parse(res.body), { saved: true, reference: "DDPE-TEST-123", notification: "not_configured" });
+    assert.deepEqual(JSON.parse(res.body), { saved: true, reference: "DDPE-TEST-123", registration_id: "DDPE-TEST-123", notification: "not_configured" });
   } finally {
     global.fetch = originalFetch;
     keys.forEach((key) => {

@@ -93,8 +93,50 @@ function formatPillarLabel(row) {
   return (rec && rec.title) || row.recruitment_id || "";
 }
 
+const WA_PROOF_STATUS_LABELS = {
+  menunggu_wa: "Menunggu WA",
+  diterima_wa: "Bukti WA Diterima",
+  perlu_dilengkapi: "Perlu Dilengkapi",
+  ada_screenshot_web: "Ada Screenshot Web"
+};
+
+function resolveApplicationFields(row) {
+  const safeRow = row || {};
+  const meta = parseApplicationMeta(safeRow.experience);
+  const hasLegacyProof = Boolean(safeRow.follow_proof_path || meta.follow_proof_note);
+  const rawWaStatus = typeof safeRow.wa_proof_status === "string" && safeRow.wa_proof_status.trim()
+    ? safeRow.wa_proof_status.trim()
+    : (hasLegacyProof ? "ada_screenshot_web" : "menunggu_wa");
+  const waStatus = WA_PROOF_STATUS_LABELS[rawWaStatus] ? rawWaStatus : "menunggu_wa";
+
+  const igFollowed = typeof safeRow.ig_followed_confirmed === "boolean"
+    ? (safeRow.ig_followed_confirmed ? "Ya" : "Tidak")
+    : meta.ig_followed;
+  const igComment = typeof safeRow.ig_comment_confirmed === "boolean"
+    ? (safeRow.ig_comment_confirmed ? "Ya" : "Tidak")
+    : meta.ig_comment_confirmed;
+  const waPlanned = typeof safeRow.wa_proof_planned === "boolean"
+    ? (safeRow.wa_proof_planned ? "Ya" : "Tidak")
+    : "";
+
+  return {
+    clean_experience: meta.clean_experience,
+    school_or_institution: safeRow.school_or_institution || meta.school_or_institution || "",
+    instagram_username: safeRow.instagram_username || meta.instagram_username || "",
+    twibbon_url: safeRow.twibbon_url || meta.twibbon_url || "",
+    ig_followed: igFollowed || "",
+    ig_comment_confirmed: igComment || "",
+    ig_tagged_friends: safeRow.ig_tagged_friends || meta.ig_tagged_friends || "",
+    wa_proof_planned: waPlanned,
+    has_legacy_screenshot: hasLegacyProof,
+    follow_proof_path: safeRow.follow_proof_path || "",
+    wa_proof_status: waStatus,
+    wa_proof_label: WA_PROOF_STATUS_LABELS[waStatus]
+  };
+}
+
 const CSV_HEADERS = [
-  "No Referensi",
+  "ID Pendaftaran",
   "Waktu Daftar (WIT)",
   "Jalur Program",
   "Nama Lengkap",
@@ -111,7 +153,8 @@ const CSV_HEADERS = [
   "Follow 3 Akun IG",
   "Komen Gass!!🔥 & Tag 3 Teman",
   "3 Teman yang Di-tag",
-  "Bukti Screenshot IG",
+  "Status Bukti WA / Screenshot",
+  "Konfirmasi Kirim WA MinDDPE",
   "Minat Digital",
   "Motivasi Batch 1",
   "Ketersediaan & Kerja Tim",
@@ -126,7 +169,10 @@ const CSV_HEADERS = [
 function buildApplicationsCsv(rows) {
   const lines = [CSV_HEADERS.map(flattenCell).join(",")];
   for (const row of rows || []) {
-    const meta = parseApplicationMeta(row.experience);
+    const resolved = resolveApplicationFields(row);
+    const proofText = resolved.has_legacy_screenshot && resolved.wa_proof_status === "ada_screenshot_web"
+      ? "Ada Screenshot Web (Lihat di Dashboard)"
+      : resolved.wa_proof_label;
     const cells = [
       row.reference_code || "",
       formatWitTimestamp(row.created_at),
@@ -135,22 +181,23 @@ function buildApplicationsCsv(rows) {
       row.age === null || row.age === undefined ? "" : String(row.age),
       row.birth_date || "",
       ACTIVITY_LABELS[row.activity] || row.activity || "",
-      meta.school_or_institution,
+      resolved.school_or_institution,
       row.regency || "",
       row.province || "",
       row.email || "",
       formatPhoneText(row.whatsapp),
-      meta.instagram_username,
-      meta.twibbon_url,
-      meta.ig_followed,
-      meta.ig_comment_confirmed,
-      meta.ig_tagged_friends,
-      meta.follow_proof_note ? "Terlampir (Lihat di Dashboard)" : "Belum dilampirkan",
+      resolved.instagram_username,
+      resolved.twibbon_url,
+      resolved.ig_followed,
+      resolved.ig_comment_confirmed,
+      resolved.ig_tagged_friends,
+      proofText,
+      resolved.wa_proof_planned,
       row.interests || "",
       row.motivation || "",
       row.availability || "",
       row.skills || "",
-      meta.clean_experience,
+      resolved.clean_experience,
       row.is_minor ? "Ya (Wajib Izin Ortu)" : "Tidak",
       STATUS_LABELS[row.status] || row.status || "",
       row.internal_note || ""
@@ -164,10 +211,12 @@ module.exports = {
   ACTIVITY_LABELS,
   CSV_HEADERS,
   STATUS_LABELS,
+  WA_PROOF_STATUS_LABELS,
   buildApplicationsCsv,
   flattenCell,
   formatPhoneText,
   formatPillarLabel,
   formatWitTimestamp,
-  parseApplicationMeta
+  parseApplicationMeta,
+  resolveApplicationFields
 };

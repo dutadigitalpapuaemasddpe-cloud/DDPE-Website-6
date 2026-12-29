@@ -36,7 +36,7 @@ module.exports = async function applicationsFeed(req, res) {
   try {
     config();
     const rows = await rest(
-      "applications?select=id,reference_code,recruitment_id,recruitment:recruitments(id,title,kind,pillar_id,program_id),full_name,email,whatsapp,regency,province,age,birth_date,activity,interests,motivation,availability,skills,experience,is_minor,status,internal_note,created_at&order=created_at.asc&limit=2000"
+      "applications?select=id,reference_code,recruitment_id,recruitment:recruitments(id,title,kind,pillar_id,program_id),full_name,email,whatsapp,regency,province,age,birth_date,activity,interests,motivation,availability,skills,experience,school_or_institution,instagram_username,ig_tagged_friends,twibbon_url,ig_followed_confirmed,ig_comment_confirmed,wa_proof_planned,wa_proof_status,follow_proof_path,is_minor,status,internal_note,created_at&order=created_at.asc&limit=5000"
     );
     const filtered = (Array.isArray(rows) ? rows : []).filter((row) => {
       if (track === "all") return true;

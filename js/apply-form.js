@@ -6,9 +6,17 @@
   var requestedTrack = (params.get("track") || "").toLowerCase();
   var previewMode = params.get("preview") === "batch1";
 
+  var DRAFT_STORAGE_KEY = "ddpe_batch1_registration_draft_v1";
+  var MINDDPE_WA_NUMBER = "6285754264682";
+
   var BATCH1_IDS = {
     dldpe: "57b1a0d9-1c35-4c27-8ff4-e5a37796fae3",
     didpe: "017045a0-7ea3-43a0-8bf8-1c92f4ae4d5d"
+  };
+
+  var TRACK_LABELS = {
+    dldpe: "DLDPE — Duta Literasi Digital Papua Emas (Batch 1)",
+    didpe: "DIDPE — Duta Inovasi Digital Papua Emas (Batch 1)"
   };
 
   var WA_GROUPS = {
@@ -26,17 +34,28 @@
   var previewBanner = document.getElementById("preview-banner");
   var shell = document.getElementById("application-shell");
   var form = document.getElementById("application-form");
-  var button = form && form.querySelector('button[type="submit"]');
+  var button = document.getElementById("submit-application-btn") || (form && form.querySelector('button[type="submit"]'));
+  var retryButton = document.getElementById("retry-submit-btn");
   var feedback = document.getElementById("application-feedback");
-  var requestKey = window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : "";
+  var draftBar = document.getElementById("draft-status-bar");
+  var draftStatusText = document.getElementById("draft-status-text");
+  var draftClearBtn = document.getElementById("draft-clear-btn");
+  var formMinDDPELink = document.getElementById("form-minddpe-link");
 
+  function generateKey() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+    return "";
+  }
+
+  var requestKey = generateKey();
   var recruitmentOpen = false;
   var isSimulatedPreview = false;
+  var isSubmitting = false;
   var minimumAge = null;
   var activeTrack = "";
   var activeRecruitment = null;
-  var followProofDataUri = "";
   var lastSubmittedSnapshot = null;
+  var draftTimer = null;
 
   var birthInput = document.getElementById("birth-date");
   var guardianSection = document.getElementById("guardian-section");
@@ -45,6 +64,8 @@
   var igStep = document.getElementById("batch1-ig-step");
   var twibbonStep = document.getElementById("batch1-twibbon-step");
   var stepDataNum = document.getElementById("step-data-num");
+  var igTaggedInput = document.getElementById("ig-tagged-friends");
+  var igTaggedHelper = document.getElementById("ig-tagged-helper");
 
   var ADULT_AGE = 18;
   var CONSENT_LETTER_AGE = 18;
@@ -61,6 +82,219 @@
     var value = birthInput && birthInput.value;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "") || value > witToday()) return null;
     return ageOn(value, witToday());
+  }
+
+  function formatClockHHMM(date) {
+    var d = date instanceof Date ? date : new Date();
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  function showError(message, showRetry) {
+    if (feedback) {
+      feedback.textContent = message;
+      feedback.dataset.state = "error";
+    }
+    if (retryButton) retryButton.hidden = !showRetry;
+  }
+
+  function clearFeedback() {
+    if (feedback) {
+      feedback.textContent = "";
+      feedback.dataset.state = "";
+    }
+    if (retryButton) retryButton.hidden = true;
+  }
+
+  // --- Auto-Save Draft (localStorage, try/catch safe) ---
+  function readDraftStore() {
+    try {
+      var raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (!raw) return {};
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (_error) {
+      return {};
+    }
+  }
+
+  function writeDraftStore(store) {
+    try {
+      window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(store));
+      return true;
+    } catch (_error) {
+      return false;
+    }
+  }
+
+  function draftBucketKey() {
+    return recruitmentId || activeTrack || "default";
+  }
+
+  function collectFormDraftValues() {
+    if (!form) return {};
+    var values = {};
+    Array.from(form.elements).forEach(function (el) {
+      if (!el.name || el.name === "website" || el.name === "recruitment_id" || el.type === "file") return;
+      if (el.type === "checkbox") {
+        values[el.name] = Boolean(el.checked);
+      } else if (el.type === "radio") {
+        if (el.checked) values[el.name] = el.value;
+      } else {
+        values[el.name] = el.value;
+      }
+    });
+    return values;
+  }
+
+  function hasAnyDraftContent(values) {
+    if (!values || typeof values !== "object") return false;
+    return Object.keys(values).some(function (key) {
+      var val = values[key];
+      if (typeof val === "boolean") return val === true;
+      return typeof val === "string" && val.trim().length > 0;
+    });
+  }
+
+  function updateDraftIndicator(savedAtIso, restored) {
+    if (!draftBar || !draftStatusText) return;
+    if (!savedAtIso) {
+      draftBar.hidden = true;
+      return;
+    }
+    var date = new Date(savedAtIso);
+    var hhmm = Number.isNaN(date.getTime()) ? formatClockHHMM(new Date()) : formatClockHHMM(date);
+    draftStatusText.textContent = restored
+      ? "Draf otomatis dipulihkan dari perangkat ini • " + hhmm
+      : "Draf otomatis tersimpan di perangkat ini • " + hhmm;
+    draftBar.hidden = false;
+  }
+
+  function flushDraftSave() {
+    if (draftTimer) {
+      clearTimeout(draftTimer);
+      draftTimer = null;
+    }
+    if (!recruitmentOpen || !form) return;
+    var values = collectFormDraftValues();
+    if (!hasAnyDraftContent(values)) return;
+    var store = readDraftStore();
+    if (!store.by_recruitment || typeof store.by_recruitment !== "object") store.by_recruitment = {};
+    var nowIso = new Date().toISOString();
+    store.by_recruitment[draftBucketKey()] = {
+      recruitment_id: recruitmentId,
+      track: activeTrack,
+      saved_at: nowIso,
+      submission_key: requestKey,
+      values: values
+    };
+    if (writeDraftStore(store)) {
+      updateDraftIndicator(nowIso, false);
+    }
+  }
+
+  function scheduleDraftSave() {
+    if (draftTimer) clearTimeout(draftTimer);
+    draftTimer = setTimeout(flushDraftSave, 300);
+  }
+
+  function clearCurrentDraft() {
+    if (draftTimer) {
+      clearTimeout(draftTimer);
+      draftTimer = null;
+    }
+    try {
+      var store = readDraftStore();
+      if (store.by_recruitment && typeof store.by_recruitment === "object") {
+        delete store.by_recruitment[draftBucketKey()];
+      }
+      var remainingKeys = store.by_recruitment ? Object.keys(store.by_recruitment) : [];
+      if (!remainingKeys.length) {
+        window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+      } else {
+        writeDraftStore(store);
+      }
+    } catch (_error) {}
+    updateDraftIndicator("", false);
+  }
+
+  function restoreDraft() {
+    if (!form) return;
+    var store = readDraftStore();
+    var entry = store.by_recruitment && store.by_recruitment[draftBucketKey()];
+    if (!entry || !entry.values || typeof entry.values !== "object") return;
+    if (!hasAnyDraftContent(entry.values)) return;
+    Array.from(form.elements).forEach(function (el) {
+      if (!el.name || !(el.name in entry.values) || el.type === "file" || el.name === "website" || el.name === "recruitment_id") return;
+      var saved = entry.values[el.name];
+      if (el.type === "checkbox") {
+        el.checked = Boolean(saved);
+      } else if (el.type === "radio") {
+        el.checked = el.value === saved;
+      } else if (typeof saved === "string") {
+        el.value = saved;
+      }
+    });
+    if (entry.submission_key && /^[0-9a-f-]{36}$/i.test(entry.submission_key)) {
+      requestKey = entry.submission_key;
+    }
+    updateDraftIndicator(entry.saved_at, true);
+  }
+
+  // --- Dynamic MinDDPE WhatsApp URL Builder ---
+  function activeProgramLabel() {
+    if (TRACK_LABELS[activeTrack]) return TRACK_LABELS[activeTrack];
+    return (activeRecruitment && activeRecruitment.title) || "Duta Batch 1 DDPE";
+  }
+
+  function cleanValOrDash(value) {
+    var trimmed = typeof value === "string" ? value.trim() : "";
+    return trimmed || "-";
+  }
+
+  function buildMinDDPEUrl(registrationId, snapshotOverride) {
+    var data = snapshotOverride || (form ? Object.fromEntries(new FormData(form).entries()) : {});
+    var regText = registrationId ? String(registrationId).trim() : "Belum Submit (menyusul)";
+    var nama = cleanValOrDash(data.full_name);
+    var pilar = activeProgramLabel();
+    var rawIg = cleanValOrDash(data.instagram_username);
+    var ig = rawIg !== "-" && !rawIg.startsWith("@") ? "@" + rawIg : rawIg;
+    var instansi = cleanValOrDash(data.school_or_institution);
+    var tagged = cleanValOrDash(data.ig_tagged_friends);
+
+    var text = [
+      "Halo MinDDPE! Saya sudah mengisi formulir pendaftaran Duta Batch 1.",
+      "",
+      "ID Pendaftaran: " + regText,
+      "Nama Lengkap: " + nama,
+      "Pilihan Program/Pilar: " + pilar,
+      "Username Instagram: " + ig,
+      "Asal Sekolah/Kampus/Instansi: " + instansi,
+      "3 Akun Teman yang Di-tag: " + tagged,
+      "",
+      'Berikut saya lampirkan screenshot bukti follow 3 akun (@ddpe.id, @dldpe.id, @didpe.id) dan komentar "Gass!!🔥" (tag 3 teman). Terima kasih!'
+    ].join("\n");
+
+    return "https://wa.me/" + MINDDPE_WA_NUMBER + "?text=" + encodeURIComponent(text);
+  }
+
+  function syncMinDDPELinks() {
+    if (formMinDDPELink) {
+      var ref = (lastSubmittedSnapshot && lastSubmittedSnapshot.reference) || "";
+      formMinDDPELink.href = buildMinDDPEUrl(ref);
+    }
+  }
+
+  function checkTaggedFriendsHelper() {
+    if (!igTaggedInput || !igTaggedHelper) return;
+    var val = igTaggedInput.value.toLowerCase();
+    var mentionsOfficial = /@?(ddpe\.id|dldpe\.id|didpe\.id)\b/.test(val);
+    if (mentionsOfficial) {
+      igTaggedHelper.textContent = "Perhatian: isi username 3 akun TEMAN kamu (bukan akun resmi @ddpe.id / @dldpe.id / @didpe.id). Contoh: @budi, @siti, @yohanes";
+      igTaggedHelper.classList.add("is-warn");
+    } else {
+      igTaggedHelper.textContent = "Contoh: @teman1, @teman2, @teman3 (jangan isi akun resmi @ddpe.id / @dldpe.id / @didpe.id).";
+      igTaggedHelper.classList.remove("is-warn");
+    }
   }
 
   function refreshAge() {
@@ -89,56 +323,25 @@
     }
   }
 
-  function showError(message) {
-    feedback.textContent = message;
-    feedback.dataset.state = "error";
-  }
-
-  function collectConsentSnapshot(referenceCode) {
+  function collectSnapshot(referenceCode) {
     var data = new FormData(form);
     return {
       track: activeTrack || "dldpe",
-      full_name: data.get("full_name") || "",
-      birth_date: data.get("birth_date") || "",
+      full_name: String(data.get("full_name") || ""),
+      birth_date: String(data.get("birth_date") || ""),
       age: currentAge(),
-      school_or_institution: data.get("school_or_institution") || "",
-      regency: data.get("regency") || "",
-      province: data.get("province") || "",
-      whatsapp: data.get("whatsapp") || "",
-      email: data.get("email") || "",
-      guardian_name: data.get("guardian_name") || "",
-      guardian_relationship: data.get("guardian_relationship") || "",
-      guardian_whatsapp: data.get("guardian_whatsapp") || "",
+      school_or_institution: String(data.get("school_or_institution") || ""),
+      instagram_username: String(data.get("instagram_username") || ""),
+      ig_tagged_friends: String(data.get("ig_tagged_friends") || ""),
+      regency: String(data.get("regency") || ""),
+      province: String(data.get("province") || ""),
+      whatsapp: String(data.get("whatsapp") || ""),
+      email: String(data.get("email") || ""),
+      guardian_name: String(data.get("guardian_name") || ""),
+      guardian_relationship: String(data.get("guardian_relationship") || ""),
+      guardian_whatsapp: String(data.get("guardian_whatsapp") || ""),
       reference: referenceCode || ""
     };
-  }
-
-  function compressImageFile(file) {
-    return new Promise(function (resolve, reject) {
-      var reader = new FileReader();
-      reader.onerror = function () { reject(new Error("read_failed")); };
-      reader.onload = function (evt) {
-        var img = new Image();
-        img.onerror = function () { reject(new Error("decode_failed")); };
-        img.onload = function () {
-          var maxW = 1000;
-          var scale = Math.min(1, maxW / (img.naturalWidth || img.width || 1));
-          var w = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
-          var h = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
-          var canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
-          var ctx = canvas.getContext("2d");
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
-          var uri = canvas.toDataURL("image/jpeg", 0.78);
-          resolve(uri);
-        };
-        img.src = evt.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
   }
 
   function setupBatch1Widgets(trackKey) {
@@ -148,7 +351,6 @@
     if (stepDataNum) stepDataNum.textContent = isAmbassadorBatch ? "3" : "1";
 
     var igUserInput = document.getElementById("instagram-username");
-    var igTaggedInput = document.getElementById("ig-tagged-friends");
     var igCheckInput = document.getElementById("ig-followed-confirmed");
     var igCommentCheckInput = document.getElementById("ig-comment-confirmed");
     var twibbonUrlInput = document.getElementById("twibbon-url");
@@ -156,45 +358,22 @@
     if (igTaggedInput) igTaggedInput.required = isAmbassadorBatch;
     if (igCheckInput) igCheckInput.required = isAmbassadorBatch;
     if (igCommentCheckInput) igCommentCheckInput.required = isAmbassadorBatch;
-    if (twibbonUrlInput) twibbonUrlInput.required = isAmbassadorBatch;
+    if (twibbonUrlInput) twibbonUrlInput.required = false;
 
     if (!isAmbassadorBatch) return;
 
-    // 1. Follow Proof Image Upload
-    var proofInput = document.getElementById("follow-proof-input");
-    var proofWrap = document.getElementById("follow-proof-preview-wrap");
-    var proofImg = document.getElementById("follow-proof-preview");
-    var proofStatus = document.getElementById("follow-proof-status");
-    var proofClear = document.getElementById("follow-proof-clear");
-
-    if (proofInput && !proofInput.dataset.bound) {
-      proofInput.dataset.bound = "1";
-      proofInput.addEventListener("change", async function () {
-        var file = proofInput.files && proofInput.files[0];
-        if (!file) return;
-        try {
-          if (proofStatus) proofStatus.textContent = "Mengompres gambar…";
-          if (proofWrap) proofWrap.hidden = false;
-          followProofDataUri = await compressImageFile(file);
-          if (proofImg) proofImg.src = followProofDataUri;
-          var kb = Math.round((followProofDataUri.length * 3) / 4 / 1024);
-          if (proofStatus) proofStatus.textContent = "Bukti follow siap dikirim (" + kb + " KB)";
-        } catch (_err) {
-          followProofDataUri = "";
-          if (proofStatus) proofStatus.textContent = "Gagal membaca gambar. Coba pilih file JPG/PNG lain.";
-        }
-      });
-    }
-    if (proofClear && !proofClear.dataset.bound) {
-      proofClear.dataset.bound = "1";
-      proofClear.addEventListener("click", function () {
-        followProofDataUri = "";
-        if (proofInput) proofInput.value = "";
-        if (proofWrap) proofWrap.hidden = true;
-      });
+    // 1. MinDDPE button: flush draft immediately before opening WhatsApp
+    if (formMinDDPELink && !formMinDDPELink.dataset.bound) {
+      formMinDDPELink.dataset.bound = "1";
+      var prepareMinDDPE = function () {
+        flushDraftSave();
+        syncMinDDPELinks();
+      };
+      formMinDDPELink.addEventListener("pointerdown", prepareMinDDPE);
+      formMinDDPELink.addEventListener("click", prepareMinDDPE);
     }
 
-    // 2. Twibbon Gen Z Studio
+    // 2. Twibbon Gen Z Studio (100% client-side, never blocks submission)
     var canvas = document.getElementById("twibbon-canvas");
     var captionBox = document.getElementById("twibbon-caption-preview");
     var zoomSlider = document.getElementById("twibbon-zoom");
@@ -261,14 +440,60 @@
       }
     }
 
-    // 3. Under-17 Printable Consent Letter Button
+    // 3. Under-18 Printable Consent Letter Button
     var printBtn = document.getElementById("print-consent-letter-btn");
     if (printBtn && !printBtn.dataset.bound) {
       printBtn.dataset.bound = "1";
       printBtn.addEventListener("click", function () {
+        flushDraftSave();
         if (window.DDPEConsentLetter) {
-          window.DDPEConsentLetter.openPrintable(collectConsentSnapshot(""));
+          window.DDPEConsentLetter.openPrintable(collectSnapshot(""));
         }
+      });
+    }
+  }
+
+  function bindAutoSaveEvents() {
+    if (!form || form.dataset.draftBound) return;
+    form.dataset.draftBound = "1";
+
+    var handleFieldMutation = function () {
+      syncMinDDPELinks();
+      checkTaggedFriendsHelper();
+      scheduleDraftSave();
+    };
+    form.addEventListener("input", handleFieldMutation);
+    form.addEventListener("change", handleFieldMutation);
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") flushDraftSave();
+    });
+    window.addEventListener("pagehide", flushDraftSave);
+    window.addEventListener("beforeunload", flushDraftSave);
+
+    if (draftClearBtn) {
+      draftClearBtn.addEventListener("click", function () {
+        if (!window.confirm("Hapus semua isian draf yang tersimpan di perangkat ini dan mulai ulang formulir?")) return;
+        clearCurrentDraft();
+        form.reset();
+        requestKey = generateKey();
+        lastSubmittedSnapshot = null;
+        refreshAge();
+        checkTaggedFriendsHelper();
+        syncMinDDPELinks();
+        clearFeedback();
+        if (twibbonStudio) {
+          twibbonStudio.setCandidateName("");
+          var captionBox = document.getElementById("twibbon-caption-preview");
+          if (captionBox) captionBox.textContent = twibbonStudio.getCaption();
+        }
+      });
+    }
+
+    if (retryButton) {
+      retryButton.addEventListener("click", function () {
+        if (typeof form.requestSubmit === "function") form.requestSubmit();
+        else form.dispatchEvent(new Event("submit", { cancelable: true }));
       });
     }
   }
@@ -280,6 +505,8 @@
     var refEl = document.getElementById("success-ref-code");
     var msgEl = document.getElementById("success-message");
     var waEl = document.getElementById("success-wa-link");
+    var minddpeBox = document.getElementById("success-minddpe-box");
+    var minddpeLink = document.getElementById("success-minddpe-link");
     var printSuccessBtn = document.getElementById("success-print-consent-btn");
 
     if (!panel) return;
@@ -293,10 +520,16 @@
     if (refEl) refEl.textContent = referenceCode;
     if (msgEl) msgEl.textContent = extraMessage;
 
+    var isAmbassadorBatch = activeTrack === "dldpe" || activeTrack === "didpe";
+    if (minddpeBox) minddpeBox.hidden = !isAmbassadorBatch;
+    if (minddpeLink && isAmbassadorBatch) {
+      minddpeLink.href = buildMinDDPEUrl(referenceCode, snapshot);
+    }
+
     var waInfo = WA_GROUPS[activeTrack];
     if (waEl && waInfo) {
       waEl.href = waInfo.url;
-      waEl.textContent = "💬 Gabung " + waInfo.label + " ↗";
+      waEl.textContent = "👥 Gabung " + waInfo.label + " ↗";
       waEl.hidden = false;
     } else if (waEl) {
       waEl.hidden = true;
@@ -328,7 +561,10 @@
     if (previewBanner) previewBanner.hidden = !isSimulatedPreview;
     if (birthInput) {
       birthInput.max = witToday();
-      birthInput.addEventListener("input", refreshAge);
+      if (!birthInput.dataset.boundAge) {
+        birthInput.dataset.boundAge = "1";
+        birthInput.addEventListener("input", refreshAge);
+      }
     }
 
     state.hidden = true;
@@ -347,7 +583,19 @@
       : "Jadwal penutupan belum dicantumkan.";
 
     setupBatch1Widgets(activeTrack);
+    restoreDraft();
     refreshAge();
+    checkTaggedFriendsHelper();
+    syncMinDDPELinks();
+    if (twibbonStudio) {
+      var fullNameEl = document.getElementById("full-name");
+      if (fullNameEl && fullNameEl.value) {
+        twibbonStudio.setCandidateName(fullNameEl.value);
+        var captionBox = document.getElementById("twibbon-caption-preview");
+        if (captionBox) captionBox.textContent = twibbonStudio.getCaption();
+      }
+    }
+    bindAutoSaveEvents();
 
     if (!requestKey) {
       button.disabled = true;
@@ -395,34 +643,49 @@
     }
   }
 
+  function validateFormFriendly() {
+    var invalid = form.querySelector(":invalid");
+    if (!invalid) return true;
+    invalid.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (typeof invalid.reportValidity === "function") invalid.reportValidity();
+    var labelEl = invalid.closest("label");
+    var fieldName = labelEl ? labelEl.childNodes[0] && labelEl.childNodes[0].textContent.trim() : "";
+    showError("Lengkapi kolom yang wajib diisi" + (fieldName ? " (" + fieldName + ")" : "") + ". Jawaban lain tetap aman tersimpan.", false);
+    return false;
+  }
+
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
-    if (!recruitmentOpen || !form.reportValidity() || !requestKey) return;
+    if (!recruitmentOpen || !requestKey || isSubmitting) return;
+    flushDraftSave();
+    if (!validateFormFriendly()) return;
+
     var ageNow = currentAge();
-    if (ageNow === null) return showError("Tanggal lahir tidak valid.");
+    if (ageNow === null) return showError("Tanggal lahir tidak valid.", false);
     if (minimumAge !== null && ageNow < minimumAge) {
-      return showError("Usia minimum program ini " + minimumAge + " tahun. Pendaftaran tidak dapat dikirim.");
-    }
-    var isAmbassadorBatch = activeTrack === "dldpe" || activeTrack === "didpe";
-    if (isAmbassadorBatch && !followProofDataUri) {
-      return showError("Silakan unggah screenshot bukti follow 3 akun IG (@ddpe.id, @dldpe.id, @didpe.id) & komentar \"Gass!!🔥\" terlebih dahulu.");
+      return showError("Usia minimum program ini " + minimumAge + " tahun. Pendaftaran tidak dapat dikirim.", false);
     }
 
-    var snapshot = collectConsentSnapshot("");
+    var snapshot = collectSnapshot("");
+    isSubmitting = true;
     button.disabled = true;
-    feedback.textContent = isSimulatedPreview ? "Memvalidasi formulir mode uji coba…" : "Mengirim dan menyimpan pendaftaran…";
+    if (retryButton) retryButton.hidden = true;
+    var defaultBtnHtml = button.innerHTML;
+    button.textContent = isSimulatedPreview ? "Memvalidasi simulasi…" : "Menyimpan pendaftaran…";
+    feedback.textContent = isSimulatedPreview ? "Memvalidasi formulir mode uji coba…" : "Mengirim dan menyimpan pendaftaran ke server DDPE…";
     feedback.dataset.state = "";
 
     if (isSimulatedPreview) {
-      var fakeRef = "DDPE-TEST-" + String(Math.floor(100000 + Math.random() * 900000));
+      var fakeRef = "DUTA-B1-TEST";
       snapshot.reference = fakeRef;
       lastSubmittedSnapshot = snapshot;
       feedback.textContent = "Simulasi uji coba selesai (" + fakeRef + "). Tidak ada data palsu yang disimpan ke database produksi.";
       feedback.dataset.state = "success";
       button.textContent = "Simulasi Selesai";
+      isSubmitting = false;
       showSuccessPanel(
         fakeRef,
-        "Semua fitur (Bukti Follow & Komen \"Gass!!🔥\", Twibbon, validasi usia 15+, Surat Izin Orang Tua otomatis < 18 thn, dan tombol Grup WhatsApp) berfungsi normal. Mulai Selasa, 29 Desember 2026 pukul 00:00 WIT, data pendaftar otomatis tersimpan ke database DDPE & Rekap Google Drive.",
+        "Semua fitur (Tombol Kirim Bukti ke MinDDPE, Auto-Save Draf, Twibbon, validasi usia 15+, Surat Izin Orang Tua otomatis < 18 thn, dan tombol Grup WhatsApp) berfungsi normal.",
         snapshot
       );
       return;
@@ -438,7 +701,7 @@
     payload.guardian_consent = data.has("guardian_consent");
     payload.ig_followed_confirmed = data.has("ig_followed_confirmed");
     payload.ig_comment_confirmed = data.has("ig_comment_confirmed");
-    if (followProofDataUri) payload.follow_proof_image = followProofDataUri;
+    payload.wa_proof_planned = data.has("wa_proof_planned");
     delete payload.age;
     if (ageNow >= ADULT_AGE) {
       ["guardian_name", "guardian_relationship", "guardian_whatsapp", "guardian_email", "guardian_consent"].forEach(function (key) {
@@ -452,8 +715,9 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
-      var result = await response.json();
-      if (!response.ok) {
+      var result = await response.json().catch(function () { return {}; });
+      var confirmedId = result && (result.registration_id || result.reference);
+      if (!response.ok || !result.saved || !confirmedId) {
         var errors = {
           recruitment_closed: "Pendaftaran baru saja ditutup. Data belum disimpan.",
           already_submitted: "Alamat email ini sudah digunakan untuk pendaftaran pada angkatan ini.",
@@ -461,29 +725,36 @@
           age_requirement_not_met: "Usia Anda belum memenuhi batas minimum program ini. Data belum disimpan.",
           guardian_required: "Lengkapi data dan persetujuan orang tua/wali untuk peserta di bawah 18 tahun. Data belum disimpan.",
           invalid_birth_date: "Tanggal lahir tidak valid. Data belum disimpan.",
-          invalid_follow_proof: "Format gambar bukti follow tidak valid. Gunakan file JPG, PNG, atau WebP.",
-          follow_proof_too_large: "Ukuran gambar bukti follow terlalu besar. Pilih gambar lain.",
-          check_required_fields: "Periksa kembali isian yang wajib diisi. Data belum disimpan."
+          check_required_fields: "Periksa kembali isian yang wajib diisi (termasuk motivasi minimal 20 karakter). Data belum disimpan.",
+          submission_service_not_configured: "Layanan pendaftaran sedang gangguan sementara. Drafmu tetap aman — klik Coba Kirim Ulang.",
+          submission_not_saved: "Server belum berhasil menyimpan pendaftaran. Drafmu tetap aman — klik Coba Kirim Ulang."
         };
-        throw new Error(errors[result.error] || "Pendaftaran belum tersimpan. Periksa koneksi dan coba lagi.");
+        throw new Error(errors[result.error] || "Pendaftaran belum tersimpan ke server. Drafmu tetap aman — periksa koneksi lalu klik Coba Kirim Ulang.");
       }
-      snapshot.reference = result.reference;
+
+      // Hapus draf HANYA SETELAH backend mengonfirmasi HTTP 2xx + registration_id valid!
+      clearCurrentDraft();
+      snapshot.reference = confirmedId;
       lastSubmittedSnapshot = snapshot;
       var notificationMessage = result.notification === "sent"
         ? "Notifikasi pendaftaran telah dikirim ke pengelola DDPE."
-        : "Data pendaftaranmu sudah masuk dengan aman ke sistem panitia DDPE.";
-      feedback.textContent = "Pendaftaran tersimpan. Nomor referensi: " + result.reference + ". " + notificationMessage;
+        : "Data pendaftaranmu sudah masuk permanen ke database panitia DDPE.";
+      feedback.textContent = "Pendaftaran tersimpan! ID Pendaftaran: " + confirmedId + ". " + notificationMessage;
       feedback.dataset.state = "success";
       showSuccessPanel(
-        result.reference,
-        "Simpan nomor referensi ini untuk verifikasi panitia. " + notificationMessage + (snapshot.age !== null && snapshot.age < CONSENT_LETTER_AGE ? " Karena usia kamu di bawah 18 tahun, pastikan mencetak Surat Izin Orang Tua, tanda tangan orang tua/wali, lalu kirim foto/scan & serahkan ke panitia sebelum 25 Januari 2027." : ""),
+        confirmedId,
+        "Simpan ID Pendaftaran ini (" + confirmedId + ") dan kirimkan screenshot bukti follow + komentar ke MinDDPE lewat tombol hijau di bawah. " + (snapshot.age !== null && snapshot.age < CONSENT_LETTER_AGE ? "Karena usia kamu di bawah 18 tahun, pastikan mencetak Surat Izin Orang Tua, tanda tangan orang tua/wali, lalu kirim foto/scan & serahkan ke panitia sebelum 25 Januari 2027." : ""),
         snapshot
       );
       form.reset();
-      button.textContent = "Terkirim";
+      requestKey = generateKey();
+      button.textContent = "Terkirim ✓";
     } catch (error) {
-      showError(error.message || "Pendaftaran belum tersimpan. Periksa koneksi dan coba lagi.");
+      showError(error.message || "Pendaftaran belum tersimpan. Drafmu tetap aman — klik Coba Kirim Ulang.", true);
       button.disabled = false;
+      button.innerHTML = defaultBtnHtml;
+    } finally {
+      isSubmitting = false;
     }
   });
 

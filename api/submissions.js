@@ -58,29 +58,13 @@ async function uploadFollowProof(reference, proof) {
   }
 }
 
-function buildExperienceWithMeta(baseExperience, input, hasFollowProof) {
-  const lines = [];
-  const base = typeof baseExperience === "string" ? baseExperience.trim() : "";
-  if (base) lines.push(base);
-  const meta = [];
-  const institution = clean(input.school_or_institution || "", 1, 160);
-  const igUser = clean(input.instagram_username || "", 1, 80);
-  const igTagged = clean(input.ig_tagged_friends || "", 1, 200);
-  const twibbonUrl = clean(input.twibbon_url || "", 1, 300);
-  if (institution) meta.push("Asal Sekolah/Kampus/Instansi: " + institution);
-  if (igUser) meta.push("Instagram: " + (igUser.startsWith("@") ? igUser : "@" + igUser));
-  if (twibbonUrl) meta.push("Link Twibbon IG: " + twibbonUrl);
-  if (input.ig_followed_confirmed === true) meta.push("Konfirmasi Follow @ddpe.id, @dldpe.id, @didpe.id: Ya");
-  if (input.ig_comment_confirmed === true) meta.push('Konfirmasi Komen "Gass!!🔥" & Tag 3 Teman: Ya');
-  if (igTagged) meta.push("3 Akun Teman yang Di-tag: " + igTagged);
-  if (hasFollowProof) meta.push("Bukti Follow & Komen Instagram: Terlampir di arsip panitia (rk-files)");
-  if (meta.length) {
-    lines.push("[Data Tambahan Batch 1]\n" + meta.join("\n"));
-  }
-  return lines.join("\n\n").slice(0, 3000);
+function normalizeInstagramHandle(value) {
+  const cleaned = clean(value || "", 1, 80);
+  if (!cleaned) return "";
+  return cleaned.startsWith("@") ? cleaned : "@" + cleaned;
 }
 
-// Mengembalikan { payload, age } atau { error }. Usia dihitung dari tanggal lahir terhadap hari ini di WIT;
+// Mengembalikan { payload, age, followProof } atau { error }. Usia dihitung dari tanggal lahir terhadap hari ini di WIT;
 // nilai "age" dari klien diabaikan. Batas usia per program ditegakkan di RPC (sumber kebenaran).
 function applicationPayload(input) {
   const reference = witToday();
@@ -100,10 +84,19 @@ function applicationPayload(input) {
     motivation: clean(input.motivation, 20, 4000),
     availability: clean(input.availability, 2, 1500),
     skills: input.skills === undefined ? "" : clean(input.skills, 0, 2000),
-    experience: rawExperience === null ? null : buildExperienceWithMeta(rawExperience, input, Boolean(followProof)),
+    experience: rawExperience,
+    school_or_institution: clean(input.school_or_institution || "", 1, 160) || "",
+    instagram_username: normalizeInstagramHandle(input.instagram_username || ""),
+    ig_tagged_friends: clean(input.ig_tagged_friends || "", 1, 200) || "",
+    twibbon_url: clean(input.twibbon_url || "", 1, 300) || "",
+    wa_proof_status: "menunggu_wa",
     data_consent: input.data_consent === true,
     truthful_statement: input.truthful_statement === true
   };
+  if (typeof input.ig_followed_confirmed === "boolean") payload.ig_followed_confirmed = input.ig_followed_confirmed;
+  if (typeof input.ig_comment_confirmed === "boolean") payload.ig_comment_confirmed = input.ig_comment_confirmed;
+  if (typeof input.wa_proof_planned === "boolean") payload.wa_proof_planned = input.wa_proof_planned;
+
   if (!birthDate) return { error: "invalid_birth_date" };
   const age = ageOn(birthDate, reference);
   if (age > 120) return { error: "invalid_birth_date" };
@@ -208,9 +201,33 @@ module.exports = async function submissions(req, res) {
   let notification = "not_applicable";
   let followProofSaved = false;
   if (mode === "application") {
+    let savedAppId = "";
+    const loadSavedAppId = async () => {
+      if (savedAppId) return savedAppId;
+      try {
+        const applications = await rest("applications?reference_code=eq." + encodeURIComponent(reference) + "&select=id&limit=1");
+        if (applications && applications[0]) savedAppId = applications[0].id;
+      } catch (_error) {}
+      return savedAppId;
+    };
+
     if (followProof) {
       const uploaded = await uploadFollowProof(reference, followProof);
       followProofSaved = uploaded.saved;
+      if (uploaded.saved && uploaded.path) {
+        const appId = await loadSavedAppId();
+        if (appId) {
+          try {
+            await rest("applications?id=eq." + encodeURIComponent(appId), {
+              method: "PATCH",
+              body: { follow_proof_path: uploaded.path, wa_proof_status: "ada_screenshot_web" },
+              prefer: "return=minimal"
+            });
+          } catch (_error) {
+            // Data pendaftaran utama tetap tersimpan walau pembaruan path opsional gagal.
+          }
+        }
+      }
     }
     let recruitmentTitle = "Rekrutmen DDPE";
     try {
@@ -220,19 +237,19 @@ module.exports = async function submissions(req, res) {
     const email = await sendApplicationNotice(reference, recruitmentTitle, applicationData || {});
     notification = email.status;
     if (email.status === "sent") {
-      try {
-        const applications = await rest("applications?reference_code=eq." + encodeURIComponent(reference) + "&select=id&limit=1");
-        if (applications && applications[0]) {
-          await rest("applications?id=eq." + encodeURIComponent(applications[0].id), {
+      const appId = await loadSavedAppId();
+      if (appId) {
+        try {
+          await rest("applications?id=eq." + encodeURIComponent(appId), {
             method: "PATCH", body: { notification_status: "sent" }, prefer: "return=minimal"
           });
+        } catch (_error) {
+          // The application and email are already delivered; keep the submission successful.
         }
-      } catch (_error) {
-        // The application and email are already delivered; keep the submission successful.
       }
     }
   }
-  const responseBody = { saved: true, reference, notification };
+  const responseBody = { saved: true, reference, registration_id: reference, notification };
   if (followProof) responseBody.follow_proof_saved = followProofSaved;
   return send(res, 201, responseBody);
 };

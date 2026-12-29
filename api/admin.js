@@ -60,13 +60,31 @@ async function recruitmentScopeIds(rows, permission) {
   )).map((item) => item.id);
 }
 
+async function fetchAllApplications(baseSelect, filterSuffix) {
+  const pageSize = 1000;
+  const all = [];
+  for (let offset = 0; offset < 20000; offset += pageSize) {
+    const batch = await rest(
+      "applications?select=" + baseSelect + "&order=created_at.desc&limit=" + pageSize + "&offset=" + offset + filterSuffix
+    );
+    if (!Array.isArray(batch) || !batch.length) break;
+    all.push(...batch);
+    if (batch.length < pageSize) break;
+  }
+  return all;
+}
+
 async function getApplications(user, grants, res, format) {
   const permission = format === "csv" ? "application_exporter" : "application_reviewer";
   if (!hasPermission(grants, permission)) return send(res, 403, { error: "forbidden" });
   const ids = await recruitmentScopeIds(grants, permission);
-  const query = "applications?select=id,reference_code,recruitment_id,recruitment:recruitments(id,title,kind,pillar_id,program_id),full_name,email,whatsapp,regency,province,age,activity,interests,motivation,availability,skills,experience,status,internal_note,notification_status,birth_date,is_minor,guardian_name,guardian_relationship,guardian_whatsapp,guardian_email,guardian_consent,guardian_consent_at,created_at,updated_at,reviewed_at,reviewed_by&order=created_at.desc&limit=1000" +
-    (ids === null ? "" : ids.length ? "&recruitment_id=in.(" + ids.join(",") + ")" : "&id=eq.00000000-0000-0000-0000-000000000000");
-  const rows = await rest(query);
+  const filterSuffix = ids === null
+    ? ""
+    : ids.length
+      ? "&recruitment_id=in.(" + ids.join(",") + ")"
+      : "&id=eq.00000000-0000-0000-0000-000000000000";
+  const selectCols = "id,reference_code,recruitment_id,recruitment:recruitments(id,title,kind,pillar_id,program_id),full_name,email,whatsapp,regency,province,age,activity,interests,motivation,availability,skills,experience,school_or_institution,instagram_username,ig_tagged_friends,twibbon_url,ig_followed_confirmed,ig_comment_confirmed,wa_proof_planned,wa_proof_status,follow_proof_path,wa_proof_updated_at,status,internal_note,notification_status,birth_date,is_minor,guardian_name,guardian_relationship,guardian_whatsapp,guardian_email,guardian_consent,guardian_consent_at,created_at,updated_at,reviewed_at,reviewed_by";
+  const rows = await fetchAllApplications(selectCols, filterSuffix);
 
   if (format === "csv") {
     const csv = buildApplicationsCsv(rows);
@@ -77,7 +95,7 @@ async function getApplications(user, grants, res, format) {
     res.setHeader("Cache-Control", "no-store");
     return res.end("\uFEFF" + csv);
   }
-  return send(res, 200, { applications: rows });
+  return send(res, 200, { applications: rows, total: rows.length });
 }
 
 async function getApplicationProof(grants, res, reference) {
@@ -85,20 +103,31 @@ async function getApplicationProof(grants, res, reference) {
   const safeRef = typeof reference === "string" && /^[A-Za-z0-9_-]{4,40}$/.test(reference.trim()) ? reference.trim() : "";
   if (!safeRef) return send(res, 400, { error: "invalid_reference" });
   const ids = await recruitmentScopeIds(grants, "application_reviewer");
-  const rows = await rest("applications?reference_code=eq." + encodeURIComponent(safeRef) + "&select=id,recruitment_id&limit=1");
+  const rows = await rest("applications?reference_code=eq." + encodeURIComponent(safeRef) + "&select=id,recruitment_id,follow_proof_path&limit=1");
   const app = rows && rows[0];
   if (!app || (ids !== null && !ids.includes(app.recruitment_id))) {
     return send(res, 404, { error: "application_not_found" });
   }
   const settings = config();
-  const candidates = [
+  const candidates = [];
+  if (app.follow_proof_path && typeof app.follow_proof_path === "string") {
+    const cleanPath = app.follow_proof_path.replace(/^rk-files\//, "");
+    const ext = cleanPath.split(".").pop().toLowerCase();
+    const mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+    candidates.push({ path: cleanPath, mime });
+  }
+  [
     { ext: "jpg", mime: "image/jpeg" },
     { ext: "png", mime: "image/png" },
     { ext: "webp", mime: "image/webp" }
-  ];
+  ].forEach((item) => {
+    const fallbackPath = "induk/dokumen/pendaftaran/" + safeRef + "-bukti-follow." + item.ext;
+    if (!candidates.some((c) => c.path === fallbackPath)) {
+      candidates.push({ path: fallbackPath, mime: item.mime });
+    }
+  });
   for (const item of candidates) {
-    const objectPath = "induk/dokumen/pendaftaran/" + safeRef + "-bukti-follow." + item.ext;
-    const response = await fetch(settings.base + "/storage/v1/object/rk-files/" + objectPath, {
+    const response = await fetch(settings.base + "/storage/v1/object/rk-files/" + item.path, {
       headers: {
         apikey: settings.serviceKey,
         Authorization: "Bearer " + settings.serviceKey
@@ -379,6 +408,20 @@ module.exports = async function admin(req, res) {
       await rpc("review_ddpe_application", { p_application_id: input.id, p_new_status: input.status, p_note: plain(input.note || "", 0, 2000) || "", p_actor_id: user.id });
       return send(res, 200, { saved: true });
     }
+    if (req.method === "PATCH" && input.action === "update_wa_proof_status") {
+      if (!hasPermission(grants, "application_reviewer")) return send(res, 403, { error: "forbidden" });
+      if (typeof input.id !== "string" || !UUID.test(input.id)) return send(res, 400, { error: "invalid_application_id" });
+      const waStatus = typeof input.wa_proof_status === "string" ? input.wa_proof_status.trim() : "";
+      if (!["menunggu_wa", "diterima_wa", "perlu_dilengkapi", "ada_screenshot_web"].includes(waStatus)) {
+        return send(res, 400, { error: "invalid_wa_proof_status" });
+      }
+      await rpc("update_ddpe_application_wa_proof", {
+        p_application_id: input.id,
+        p_wa_proof_status: waStatus,
+        p_actor_id: user.id
+      });
+      return send(res, 200, { saved: true, id: input.id, wa_proof_status: waStatus });
+    }
     if (req.method === "PATCH" && input.action === "review_partnership") {
       if (!hasPermission(grants, "partnership_reviewer")) return send(res, 403, { error: "forbidden" });
       await rpc("review_ddpe_partnership", {
@@ -511,6 +554,7 @@ module.exports = async function admin(req, res) {
     if (/article_not_found/i.test(reason)) return send(res, 404, { error: "article_not_found" });
     if (/decision_final/i.test(reason)) return send(res, 409, { error: "decision_final" });
     if (/partnership_not_found/i.test(reason)) return send(res, 404, { error: "partnership_not_found" });
+    if (/invalid_wa_proof_status/i.test(reason)) return send(res, 400, { error: "invalid_wa_proof_status" });
     if (/not_found_or_forbidden/i.test(reason)) return send(res, 404, { error: "application_not_found" });
     if (/publisher_required/i.test(reason)) return send(res, 403, { error: "forbidden" });
     // Log only the database status/code (no payload or secrets) so failures are traceable in Vercel logs.

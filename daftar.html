@@ -405,6 +405,10 @@
      <p class="site-form-meta" id="recruitment-deadline">
      </p>
     </div>
+    <div aria-live="polite" class="b1-draft-bar" hidden="" id="draft-status-bar" role="status">
+     <span class="b1-draft-text" id="draft-status-text">Draf otomatis tersimpan di perangkat ini</span>
+     <button class="b1-draft-clear" id="draft-clear-btn" type="button">Hapus draf / mulai ulang</button>
+    </div>
     <form class="site-form" id="application-form" novalidate="">
      <input id="recruitment-id" name="recruitment_id" type="hidden"/>
      <div aria-hidden="true" class="site-honeypot">
@@ -414,30 +418,30 @@
       <input autocomplete="off" id="website" name="website" tabindex="-1"/>
      </div>
 
-     <!-- STEP 1: FOLLOW INSTAGRAM, KOMEN GASS!!🔥 & TAG 3 TEMAN -->
+     <!-- STEP 1: FOLLOW INSTAGRAM, KOMEN GASS!!🔥 & BUKTI KE MINDDPE -->
      <div class="b1-step-card" hidden="" id="batch1-ig-step">
       <div class="b1-step-header">
        <span class="b1-step-num">1</span>
        <div>
-        <h3>Follow 3 Akun IG, Komen &ldquo;Gass!!🔥&rdquo; &amp; Tag 3 Teman</h3>
-        <p>Wajib follow ketiga akun resmi berikut, berkomentar <strong>&ldquo;Gass!!🔥&rdquo;</strong> sambil tag 3 teman di salah satu postingan pendaftaran, lalu unggah screenshot buktinya.</p>
+        <h3>Follow 3 Akun IG, Komen &ldquo;Gass!!🔥&rdquo; &amp; Kirim Bukti ke MinDDPE</h3>
+        <p>Follow 3 akun resmi DDPE, komentar <strong>&ldquo;Gass!!🔥&rdquo;</strong> sambil tag 3 teman di salah satu postingan pendaftaran, lalu kirim screenshot-nya langsung ke WhatsApp MinDDPE (tanpa perlu unggah kolase di web).</p>
        </div>
       </div>
       <div class="b1-ig-grid">
        <div class="b1-ig-card">
         <strong>@ddpe.id</strong>
         <small>Akun Utama Duta Digital Papua Emas</small>
-        <a class="b1-ig-btn" href="https://instagram.com/ddpe.id" rel="noopener" target="_blank">Follow @ddpe.id ↗</a>
+        <a class="b1-ig-btn" href="https://instagram.com/ddpe.id" rel="noopener noreferrer" target="_blank">Follow @ddpe.id ↗</a>
        </div>
        <div class="b1-ig-card">
         <strong>@dldpe.id</strong>
         <small>Pilar Duta Literasi Digital Papua Emas</small>
-        <a class="b1-ig-btn" href="https://instagram.com/dldpe.id" rel="noopener" target="_blank">Follow @dldpe.id ↗</a>
+        <a class="b1-ig-btn" href="https://instagram.com/dldpe.id" rel="noopener noreferrer" target="_blank">Follow @dldpe.id ↗</a>
        </div>
        <div class="b1-ig-card">
         <strong>@didpe.id</strong>
         <small>Pilar Duta Inovasi Digital Papua Emas</small>
-        <a class="b1-ig-btn" href="https://instagram.com/didpe.id" rel="noopener" target="_blank">Follow @didpe.id ↗</a>
+        <a class="b1-ig-btn" href="https://instagram.com/didpe.id" rel="noopener noreferrer" target="_blank">Follow @didpe.id ↗</a>
        </div>
       </div>
       <div class="b1-comment-box">
@@ -454,21 +458,21 @@
        </label>
        <label class="site-form-wide">
         3 Akun Teman yang Di-tag di Komentar &ldquo;Gass!!🔥&rdquo;
-        <input autocomplete="off" id="ig-tagged-friends" maxlength="200" name="ig_tagged_friends" placeholder="Contoh: @teman1, @teman2, @teman3"/>
+        <input autocomplete="off" id="ig-tagged-friends" maxlength="200" name="ig_tagged_friends" placeholder="Contoh: @teman1, @teman2, @teman3 (jangan isi akun resmi @ddpe.id / @dldpe.id / @didpe.id)"/>
+        <small class="b1-field-helper" id="ig-tagged-helper">Contoh: @teman1, @teman2, @teman3 (jangan isi akun resmi @ddpe.id / @dldpe.id / @didpe.id).</small>
        </label>
       </div>
-      <div class="b1-upload-box">
-       <label for="follow-proof-input" style="font-weight:700;display:block;margin-bottom:0.35rem;">
-        Unggah Screenshot Bukti Follow 3 Akun IG &amp; Komen &ldquo;Gass!!🔥&rdquo; (Tag 3 Teman)
-       </label>
-       <p style="margin:0 0 0.65rem;font-size:0.84rem;color:#5b4d78;">Format JPG/PNG/WebP. Boleh berupa 1 gambar kolase bukti follow (@ddpe.id, @dldpe.id, @didpe.id) dan komentar &ldquo;Gass!!🔥&rdquo; beserta tag 3 teman.</p>
-       <input accept="image/jpeg,image/png,image/webp" id="follow-proof-input" type="file"/>
-       <div class="b1-upload-preview" hidden="" id="follow-proof-preview-wrap">
-        <img alt="Pratinjau bukti follow dan komentar Instagram" id="follow-proof-preview"/>
-        <div>
-         <strong id="follow-proof-status" style="display:block;font-size:0.85rem;color:#4c1d95;">Siap dikirim</strong>
-         <button class="b1-btn-soft" id="follow-proof-clear" style="margin-top:0.35rem;padding:0.35rem 0.7rem;font-size:0.78rem;" type="button">Ganti Gambar</button>
-        </div>
+      <div class="b1-minddpe-card" id="minddpe-proof-card">
+       <div class="b1-minddpe-head">
+        <span class="b1-minddpe-badge">Kirim Bukti via WhatsApp · Lebih Mudah</span>
+        <h4>Kirim Screenshot Bukti Follow &amp; Komentar ke MinDDPE</h4>
+       </div>
+       <p class="b1-minddpe-copy">Tidak perlu digabung jadi kolase dan tidak perlu dikompres. Cukup klik tombol di bawah untuk langsung kirim screenshot bukti follow (@ddpe.id, @dldpe.id, @didpe.id) dan komentar 'Gass!!🔥' (bisa beberapa foto sekaligus) ke WhatsApp MinDDPE (0857-5426-4682).</p>
+       <div class="b1-minddpe-actions">
+        <a class="b1-btn-whatsapp b1-btn-minddpe" href="https://wa.me/6285754264682" id="form-minddpe-link" rel="noopener noreferrer" target="_blank">
+         💬 Kirim Bukti ke MinDDPE
+        </a>
+        <small class="b1-minddpe-safe-note">Jawabanmu otomatis tersimpan sebagai draf di HP ini sebelum membuka WhatsApp — jadi tidak akan hilang saat kembali ke formulir.</small>
        </div>
       </div>
       <label class="site-checkbox" style="margin-top:0.85rem;">
@@ -479,6 +483,10 @@
        <input id="ig-comment-confirmed" name="ig_comment_confirmed" type="checkbox"/>
        <span>Saya sudah berkomentar <strong>&ldquo;Gass!!🔥&rdquo;</strong> dan menandai (tag) 3 teman pada salah satu postingan pendaftaran resmi.</span>
       </label>
+      <label class="site-checkbox" style="margin-top:0.5rem;">
+       <input id="wa-proof-planned" name="wa_proof_planned" type="checkbox"/>
+       <span>Saya akan mengirim screenshot bukti ke WhatsApp MinDDPE setelah formulir ini terkirim <small>(opsional)</small>.</span>
+      </label>
      </div>
 
      <!-- STEP 2: TWIBBON GEN Z STUDIO -->
@@ -487,7 +495,7 @@
        <span class="b1-step-num">2</span>
        <div>
         <h3>Buat &amp; Posting Twibbon Resmi Batch 1</h3>
-        <p>Pasang fotomu di bingkai resmi bernuansa Papua (Ungu untuk DLDPE, Hijau untuk DIDPE), unduh PNG HD, lalu posting ke Instagram Feed/Story dan tag @ddpe.id, @dldpe.id, @didpe.id.</p>
+        <p>Pasang fotomu di bingkai resmi bernuansa Papua (Ungu untuk DLDPE, Hijau untuk DIDPE), unduh PNG HD, lalu posting ke Instagram Feed/Story dan tag @ddpe.id, @dldpe.id, @didpe.id. Foto diproses langsung di perangkatmu dan tidak memperlambat pengiriman formulir.</p>
        </div>
       </div>
       <div class="b1-twibbon-grid">
@@ -512,8 +520,9 @@
         </div>
         <div class="b1-caption-box" id="twibbon-caption-preview"></div>
         <label style="margin-top:0.25rem;">
-         Tautan (Link) Postingan Twibbon di Instagram
-         <input autocomplete="off" id="twibbon-url" maxlength="300" name="twibbon_url" placeholder="https://www.instagram.com/p/... (atau tulis: Sudah posting di IG Story @username)" type="text"/>
+         Tautan (Link) Postingan Twibbon di Instagram <small>(opsional — boleh menyusul via MinDDPE)</small>
+         <input autocomplete="off" id="twibbon-url" maxlength="300" name="twibbon_url" placeholder="https://www.instagram.com/p/... atau tulis: Sudah posting di IG Story @username" type="text"/>
+         <small class="b1-field-helper">Tempel link postingan IG (bukan teks caption). Jika belum sempat posting, boleh dikosongkan dulu dan dikirim bersama bukti ke WhatsApp MinDDPE.</small>
         </label>
        </div>
       </div>
@@ -556,7 +565,7 @@
        </label>
        <label>
         Aktivitas saat ini
-        <select name="activity" required="">
+        <select id="applicant-activity" name="activity" required="">
          <option value="">
           Pilih aktivitas
          </option>
@@ -650,27 +659,37 @@
       </span>
      </label>
      <div class="site-form-actions">
-      <button class="site-button site-button-primary" type="submit">
+      <button class="site-button site-button-primary" id="submit-application-btn" type="submit">
        Kirim pendaftaran
        <span aria-hidden="true">
         →
        </span>
+      </button>
+      <button class="b1-btn-soft" hidden="" id="retry-submit-btn" type="button">
+       🔄 Coba Kirim Ulang
       </button>
       <span aria-live="polite" class="site-form-feedback" id="application-feedback" role="status">
       </span>
      </div>
     </form>
 
-    <!-- SUCCESS PANEL WITH WHATSAPP GROUP LINK -->
+    <!-- SUCCESS PANEL WITH PROMINENT MINDDPE BUTTON & WHATSAPP GROUP LINK -->
     <div class="b1-success-card" hidden="" id="batch1-success-panel">
      <span class="b1-pill" id="success-badge">Pendaftaran Berhasil</span>
      <h3 id="success-title">Selamat! Data Pendaftaranmu Sudah Tersimpan 🎉</h3>
-     <div class="b1-ref-box" id="success-ref-code">DDPE-XXXXXX</div>
+     <div class="b1-ref-box" id="success-ref-code">DUTA-B1-001</div>
      <p id="success-message"></p>
-     <p><strong>Langkah Wajib Terakhir:</strong> Segera bergabung ke <strong>Grup WhatsApp Resmi Calon Kandidat</strong> di bawah ini agar tidak ketinggalan pengumuman seleksi, briefing, dan informasi penting dari panitia!</p>
-     <div class="b1-spotlight-actions" style="margin-top:1rem;">
-      <a class="b1-btn-whatsapp" href="#" id="success-wa-link" rel="noopener" target="_blank">
-       💬 Gabung Grup WhatsApp Kandidat Sekarang ↗
+     <div class="b1-success-minddpe" id="success-minddpe-box">
+      <h4>Langkah Wajib 1: Kirim Bukti Follow &amp; Komentar ke MinDDPE</h4>
+      <p>Tidak perlu digabung jadi kolase dan tidak perlu dikompres. Cukup klik tombol di bawah untuk langsung kirim screenshot bukti follow (@ddpe.id, @dldpe.id, @didpe.id) dan komentar 'Gass!!🔥' (bisa beberapa foto sekaligus) ke WhatsApp MinDDPE (0857-5426-4682) dengan ID Pendaftaran kamu yang sudah terisi otomatis.</p>
+      <a class="b1-btn-whatsapp b1-btn-minddpe-lg" href="https://wa.me/6285754264682" id="success-minddpe-link" rel="noopener noreferrer" target="_blank">
+       💬 Kirim Bukti ke MinDDPE Sekarang ↗
+      </a>
+     </div>
+     <p style="margin-top:1rem;"><strong>Langkah Wajib 2:</strong> Gabung ke <strong>Grup WhatsApp Resmi Calon Kandidat</strong> di bawah ini agar tidak ketinggalan pengumuman seleksi, briefing, dan informasi penting dari panitia!</p>
+     <div class="b1-spotlight-actions" style="margin-top:0.85rem;">
+      <a class="b1-btn-outline-light" href="#" id="success-wa-link" rel="noopener noreferrer" target="_blank">
+       👥 Gabung Grup WhatsApp Kandidat Sekarang ↗
       </a>
       <button class="b1-btn-gold" hidden="" id="success-print-consent-btn" type="button">
        🖨️ Cetak Surat Izin Orang Tua (&lt; 18 Thn)

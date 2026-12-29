@@ -417,8 +417,19 @@
 
   // Label untuk kosakata status di database live.
   var APPLICATION_STATUS = { submitted: "Baru", under_review: "Ditinjau", shortlisted: "Daftar pendek", waitlisted: "Cadangan", accepted: "Diterima", rejected: "Ditolak" };
+  var WA_PROOF_STATUS = { menunggu_wa: "Menunggu WA", diterima_wa: "Bukti WA Diterima", perlu_dilengkapi: "Perlu Dilengkapi", ada_screenshot_web: "Ada Screenshot Web" };
+  var ACTIVITY_LABEL = { pelajar: "Pelajar (SMP/SMA/SMK)", mahasiswa: "Mahasiswa", bekerja: "Bekerja / Profesional Muda", lainnya: "Pemuda / Komunitas / Lainnya" };
   var PARTNERSHIP_STATUS = { submitted: "Baru", under_review: "Ditinjau", contacted: "Sudah dihubungi", archived: "Ditutup" };
   var COMMENT_STATUS = { approved: "Tampil di situs", rejected: "Belum ditampilkan" };
+  var applicationsLoadError = "";
+
+  function normalizeWaPhone(raw) {
+    var digits = String(raw || "").replace(/\D/g, "");
+    if (!digits) return "";
+    if (digits.startsWith("0")) return "62" + digits.slice(1);
+    if (digits.startsWith("8")) return "62" + digits;
+    return digits;
+  }
 
   function parseBatch1Meta(rawExperience) {
     var text = typeof rawExperience === "string" ? rawExperience : "";
@@ -450,9 +461,337 @@
     return out;
   }
 
+  function resolveApplicationRow(row) {
+    var meta = parseBatch1Meta(row.experience);
+    var hasLegacyProof = Boolean(row.follow_proof_path || meta.proofNote);
+    var waStatus = row.wa_proof_status || (hasLegacyProof ? "ada_screenshot_web" : "menunggu_wa");
+    if (!WA_PROOF_STATUS[waStatus]) waStatus = "menunggu_wa";
+    var igFollowed = typeof row.ig_followed_confirmed === "boolean"
+      ? (row.ig_followed_confirmed ? "Ya" : "Tidak")
+      : (meta.igFollowed || "-");
+    var igComment = typeof row.ig_comment_confirmed === "boolean"
+      ? (row.ig_comment_confirmed ? "Ya" : "Tidak")
+      : (meta.igComment || "-");
+    var waPlanned = typeof row.wa_proof_planned === "boolean"
+      ? (row.wa_proof_planned ? "Ya" : "Tidak")
+      : "-";
+    return {
+      school: row.school_or_institution || meta.school || "",
+      instagram: row.instagram_username || meta.instagram || "",
+      twibbon: row.twibbon_url || meta.twibbon || "",
+      igFollowed: igFollowed,
+      igComment: igComment,
+      igTagged: row.ig_tagged_friends || meta.igTagged || "",
+      waPlanned: waPlanned,
+      cleanExperience: meta.cleanExperience,
+      hasLegacyProof: hasLegacyProof,
+      waStatus: waStatus
+    };
+  }
+
+  function setApplicationsBanner(message, stateKind, showRetry) {
+    var banner = document.getElementById("applications-state-banner");
+    if (!banner) return;
+    banner.replaceChildren();
+    if (!message) {
+      banner.hidden = true;
+      banner.dataset.state = "";
+      return;
+    }
+    banner.hidden = false;
+    banner.dataset.state = stateKind || "";
+    banner.appendChild(node("span", message));
+    if (showRetry) {
+      var retry = node("button", "Coba Muat Ulang", "site-button site-button-outline rekap-mini-btn");
+      retry.type = "button";
+      retry.addEventListener("click", function () { refreshView("applications"); });
+      banner.appendChild(retry);
+    }
+  }
+
+  function renderApplicationsSummary(rows) {
+    var box = document.getElementById("applications-summary");
+    if (!box) return;
+    box.replaceChildren();
+    if (!rows.length) {
+      box.hidden = true;
+      return;
+    }
+    var counts = { total: rows.length, dldpe: 0, didpe: 0, diterima: 0, menunggu: 0, legacy: 0 };
+    rows.forEach(function (row) {
+      var rec = Array.isArray(row.recruitment) ? row.recruitment[0] : row.recruitment;
+      var pillar = rec && String(rec.pillar_id || "").toLowerCase();
+      if (pillar === "dldpe") counts.dldpe += 1;
+      if (pillar === "didpe") counts.didpe += 1;
+      var info = resolveApplicationRow(row);
+      if (info.waStatus === "diterima_wa") counts.diterima += 1;
+      else if (info.waStatus === "menunggu_wa") counts.menunggu += 1;
+      if (info.hasLegacyProof) counts.legacy += 1;
+    });
+    [
+      { num: counts.total, label: "Total Pendaftar" },
+      { num: counts.dldpe, label: "DLDPE (Literasi)" },
+      { num: counts.didpe, label: "DIDPE (Inovasi)" },
+      { num: counts.diterima, label: "Bukti WA Diterima" },
+      { num: counts.legacy, label: "Screenshot Web (Lama)" },
+      { num: counts.menunggu, label: "Menunggu WA" }
+    ].forEach(function (stat) {
+      var card = node("div", null, "rekap-stat");
+      card.append(node("strong", stat.num), node("span", stat.label));
+      box.appendChild(card);
+    });
+    box.hidden = false;
+  }
+
+  async function saveWaProofStatus(row, nextStatus, selectEl, hintEl) {
+    var previous = resolveApplicationRow(row).waStatus;
+    selectEl.disabled = true;
+    if (hintEl) { hintEl.textContent = "Menyimpan…"; hintEl.dataset.state = ""; }
+    try {
+      await adminRequest("/api/admin", {
+        method: "PATCH",
+        body: { action: "update_wa_proof_status", id: row.id, wa_proof_status: nextStatus }
+      });
+      row.wa_proof_status = nextStatus;
+      selectEl.dataset.waStatus = nextStatus;
+      if (hintEl) { hintEl.textContent = "Tersimpan ✓"; hintEl.dataset.state = "success"; }
+      renderApplicationsSummary(applicationRows);
+    } catch (error) {
+      selectEl.value = previous;
+      selectEl.dataset.waStatus = previous;
+      if (hintEl) { hintEl.textContent = error.message || "Gagal menyimpan."; hintEl.dataset.state = "error"; }
+      setMessage(alert, error.message, "error");
+    } finally {
+      selectEl.disabled = false;
+    }
+  }
+
+  function makeWaProofSelect(row, hintEl) {
+    var info = resolveApplicationRow(row);
+    var select = document.createElement("select");
+    select.className = "rekap-wa-select";
+    select.setAttribute("aria-label", "Status bukti WA untuk " + row.full_name);
+    var options = [
+      ["menunggu_wa", "Menunggu WA"],
+      ["diterima_wa", "Bukti WA Diterima"],
+      ["perlu_dilengkapi", "Perlu Dilengkapi"]
+    ];
+    if (info.hasLegacyProof || info.waStatus === "ada_screenshot_web") {
+      options.unshift(["ada_screenshot_web", "Ada Screenshot Web"]);
+    }
+    options.forEach(function (pair) { select.add(new Option(pair[1], pair[0])); });
+    select.value = info.waStatus;
+    select.dataset.waStatus = info.waStatus;
+    select.addEventListener("change", function () {
+      saveWaProofStatus(row, select.value, select, hintEl);
+    });
+    return select;
+  }
+
+  function appendDetailKv(dl, label, valueNodeOrText) {
+    var box = node("div", null, "rekap-kv");
+    box.appendChild(node("dt", label));
+    var dd = node("dd");
+    if (valueNodeOrText instanceof Node) dd.appendChild(valueNodeOrText);
+    else dd.textContent = valueNodeOrText === undefined || valueNodeOrText === null || valueNodeOrText === "" ? "-" : String(valueNodeOrText);
+    box.appendChild(dd);
+    dl.appendChild(box);
+  }
+
+  function openApplicationDetail(row, autoLoadProof) {
+    var dialog = document.getElementById("application-detail-dialog");
+    var body = document.getElementById("rekap-detail-body");
+    var refEl = document.getElementById("rekap-detail-ref");
+    var titleEl = document.getElementById("rekap-detail-title");
+    if (!dialog || !body) return;
+
+    var rec = Array.isArray(row.recruitment) ? row.recruitment[0] : row.recruitment;
+    var info = resolveApplicationRow(row);
+    refEl.textContent = row.reference_code + " · " + (rec ? rec.title : "Rekrutmen DDPE");
+    titleEl.textContent = row.full_name;
+    body.replaceChildren();
+
+    var dl = node("dl", null, "rekap-detail-grid");
+    appendDetailKv(dl, "ID Pendaftaran", row.reference_code);
+    appendDetailKv(dl, "Tanggal / Waktu Daftar (WIT)", row.created_at ? formatWit(row.created_at) : "-");
+    appendDetailKv(dl, "Pilihan Program / Pilar", rec ? (rec.pillar_id ? String(rec.pillar_id).toUpperCase() + " — " + rec.title : rec.title) : "-");
+    appendDetailKv(dl, "Status Seleksi", APPLICATION_STATUS[row.status] || row.status);
+    appendDetailKv(dl, "Nama Lengkap", row.full_name);
+    appendDetailKv(dl, "Tanggal Lahir & Usia", (row.birth_date || "-") + " (" + row.age + " tahun saat mendaftar)");
+    appendDetailKv(dl, "Aktivitas", ACTIVITY_LABEL[row.activity] || row.activity || "-");
+    appendDetailKv(dl, "Asal Sekolah / Kampus / Instansi", info.school || "-");
+    appendDetailKv(dl, "Domisili", (row.regency || "-") + ", " + (row.province || "-"));
+    appendDetailKv(dl, "Email", row.email);
+    appendDetailKv(dl, "No. WhatsApp", row.whatsapp);
+
+    if (info.instagram) {
+      var handle = info.instagram.replace(/^@+/, "");
+      var igLink = node("a", "@" + handle);
+      igLink.href = "https://instagram.com/" + encodeURIComponent(handle);
+      igLink.target = "_blank";
+      igLink.rel = "noopener noreferrer";
+      appendDetailKv(dl, "Username Instagram", igLink);
+    } else {
+      appendDetailKv(dl, "Username Instagram", "-");
+    }
+
+    appendDetailKv(dl, "3 Akun Teman yang Di-tag", info.igTagged || "-");
+    appendDetailKv(dl, "Konfirmasi Follow 3 IG (@ddpe.id, @dldpe.id, @didpe.id)", info.igFollowed);
+    appendDetailKv(dl, 'Konfirmasi Komen "Gass!!🔥" & Tag 3 Teman', info.igComment);
+    appendDetailKv(dl, "Konfirmasi Kirim Bukti ke WA MinDDPE", info.waPlanned);
+
+    if (info.twibbon && /^https?:\/\//i.test(info.twibbon)) {
+      var twLink = node("a", info.twibbon);
+      twLink.href = info.twibbon;
+      twLink.target = "_blank";
+      twLink.rel = "noopener noreferrer";
+      appendDetailKv(dl, "Twibbon / Link Postingan", twLink);
+    } else {
+      appendDetailKv(dl, "Twibbon / Link Postingan", info.twibbon || "-");
+    }
+    body.appendChild(dl);
+
+    // Full essay answers
+    var essaySec = node("div", null, "rekap-detail-section");
+    essaySec.appendChild(node("h4", "Jawaban Lengkap Formulir"));
+    var essayDl = node("dl", null, "rekap-detail-grid");
+    appendDetailKv(essayDl, "Minat Digital", row.interests);
+    appendDetailKv(essayDl, "Motivasi Batch 1", row.motivation);
+    appendDetailKv(essayDl, "Ketersediaan & Kerja Tim", row.availability);
+    appendDetailKv(essayDl, "Keterampilan", row.skills || "-");
+    appendDetailKv(essayDl, "Pengalaman Organisasi / Komunitas", info.cleanExperience || "-");
+    essaySec.appendChild(essayDl);
+    body.appendChild(essaySec);
+
+    if (row.is_minor) {
+      var guardianSec = node("div", null, "rekap-detail-section");
+      var guardianRelation = { ayah: "Ayah", ibu: "Ibu", wali: "Wali" }[row.guardian_relationship] || "Wali";
+      guardianSec.appendChild(node("h4", "Data Orang Tua / Wali (Usia < 18 Tahun)"));
+      guardianSec.appendChild(node("p", guardianRelation + ": " + (row.guardian_name || "-") + " · WA: " + (row.guardian_whatsapp || "-") + (row.guardian_email ? " · Email: " + row.guardian_email : "") + (row.guardian_consent ? " · Persetujuan tercatat ✓" : " · Persetujuan BELUM tercatat"), "application-guardian"));
+      body.appendChild(guardianSec);
+    }
+
+    // Proof & WA verification section
+    var proofSec = node("div", null, "rekap-detail-section");
+    proofSec.appendChild(node("h4", "Verifikasi Bukti Follow & Komentar (MinDDPE / Screenshot Lama)"));
+    var waRow = node("div", null, "rekap-inline-actions");
+    var waHint = node("span", "", "rekap-save-hint");
+    var waSelect = makeWaProofSelect(row, waHint);
+    waRow.append(waSelect, waHint);
+
+    var waPhone = normalizeWaPhone(row.whatsapp);
+    var msg = "Halo " + row.full_name + ", kami MinDDPE menghubungi Anda terkait pendaftaran Duta DDPE Batch 1 (ID: " + row.reference_code + ").";
+    if (waPhone) {
+      var waBtn = node("a", "💬 Chat WA Pendaftar ↗", "rekap-wa-link");
+      waBtn.href = "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(msg);
+      waBtn.target = "_blank";
+      waBtn.rel = "noopener noreferrer";
+      waRow.appendChild(waBtn);
+    }
+    var mailBtn = node("a", "Kirim Email ↗", "site-button site-button-outline rekap-mini-btn");
+    mailBtn.href = "mailto:" + encodeURIComponent(row.email) + "?subject=" + encodeURIComponent("Pendaftaran DDPE Batch 1 (" + row.reference_code + ")") + "&body=" + encodeURIComponent(msg);
+    waRow.appendChild(mailBtn);
+    proofSec.appendChild(waRow);
+
+    if (info.hasLegacyProof) {
+      var proofBadge = node("span", "Ada Screenshot Web (Unggahan Lama)", "rekap-pill rekap-pill-web");
+      var proofBtn = node("button", "Muat Pratinjau Screenshot", "site-button site-button-outline rekap-mini-btn");
+      proofBtn.type = "button";
+      var proofFeedback = node("span", "", "site-form-feedback");
+      var proofImg = document.createElement("img");
+      proofImg.className = "rekap-proof-img";
+      proofImg.alt = "Screenshot bukti follow & komentar " + row.full_name;
+      proofImg.hidden = true;
+      var openProofTab = node("a", "Buka Gambar Ukuran Penuh ↗", "site-text-link");
+      openProofTab.target = "_blank";
+      openProofTab.rel = "noopener noreferrer";
+      openProofTab.hidden = true;
+      var loadedUrl = "";
+      var loadProof = async function () {
+        if (loadedUrl) {
+          proofImg.hidden = !proofImg.hidden;
+          proofBtn.textContent = proofImg.hidden ? "Tampilkan Screenshot" : "Sembunyikan Screenshot";
+          return;
+        }
+        proofBtn.disabled = true;
+        proofFeedback.textContent = "Memuat screenshot dari arsip…";
+        try {
+          var res = await fetch("/api/admin?view=application_proof&reference=" + encodeURIComponent(row.reference_code), {
+            headers: { Authorization: "Bearer " + sessionToken() },
+            cache: "no-store"
+          });
+          if (!res.ok) throw new Error(res.status === 404 ? "File screenshot tidak ditemukan di penyimpanan." : "Gagal memuat screenshot.");
+          var blob = await res.blob();
+          loadedUrl = URL.createObjectURL(blob);
+          proofImg.src = loadedUrl;
+          proofImg.hidden = false;
+          openProofTab.href = loadedUrl;
+          openProofTab.hidden = false;
+          proofBtn.textContent = "Sembunyikan Screenshot";
+          proofFeedback.textContent = "";
+        } catch (err) {
+          proofFeedback.textContent = err.message;
+        } finally {
+          proofBtn.disabled = false;
+        }
+      };
+      proofBtn.addEventListener("click", loadProof);
+      var legacyRow = node("div", null, "rekap-inline-actions");
+      legacyRow.append(proofBadge, proofBtn, openProofTab, proofFeedback);
+      proofSec.append(legacyRow, proofImg);
+      if (autoLoadProof) loadProof();
+    }
+    body.appendChild(proofSec);
+
+    // Selection review section
+    var reviewSec = node("div", null, "rekap-detail-section");
+    reviewSec.appendChild(node("h4", "Keputusan Seleksi & Catatan Internal"));
+    var note = document.createElement("textarea");
+    note.rows = 3;
+    note.maxLength = 2000;
+    note.placeholder = "Catatan internal panitia (opsional)";
+    note.value = row.internal_note || "";
+    reviewSec.appendChild(note);
+    var reviewFeedback = node("p", "", "site-form-feedback");
+    var actions = node("div", null, "site-admin-actions");
+    ["reviewing", "accepted", "rejected"].forEach(function (status) {
+      if (["accepted", "rejected"].includes(row.status)) return;
+      if (status === "reviewing" && row.status === "under_review") return;
+      var btn = node("button", { reviewing: "Tandai ditinjau", accepted: "Terima", rejected: "Tolak" }[status], status === "accepted" ? "site-button site-button-primary" : "site-button site-button-outline");
+      btn.type = "button";
+      btn.addEventListener("click", async function () {
+        btn.disabled = true;
+        try {
+          await adminRequest("/api/admin", { method: "PATCH", body: { action: "review_application", id: row.id, status: status, note: note.value } });
+          dialog.close();
+          await refreshView("applications");
+        } catch (error) {
+          setMessage(reviewFeedback, error.message, "error");
+          btn.disabled = false;
+        }
+      });
+      actions.appendChild(btn);
+    });
+    if (["accepted", "rejected"].includes(row.status)) {
+      actions.appendChild(node("span", "Keputusan akhir sudah tercatat (" + (APPLICATION_STATUS[row.status] || row.status) + ").", "site-form-feedback"));
+    }
+    reviewSec.append(actions, reviewFeedback);
+    body.appendChild(reviewSec);
+
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "open");
+  }
+
   function renderApplications(rows) {
     var list = document.getElementById("application-list");
-    applicationRows = rows || [];
+    applicationRows = Array.isArray(rows) ? rows : [];
+    renderApplicationsSummary(applicationRows);
+
+    if (applicationsLoadError) {
+      list.replaceChildren();
+      return;
+    }
+
     var filterDefinitions = [
       { id: "application-pillar-filter", key: "pillar_id", label: "Pilar" },
       { id: "application-program-filter", key: "program_id", label: "Program" },
@@ -460,169 +799,154 @@
     ];
     filterDefinitions.forEach(function (filter) {
       var select = document.getElementById(filter.id);
+      if (!select) return;
       var selected = select.value;
       var values = new Map();
       applicationRows.forEach(function (row) {
         var recruitment = Array.isArray(row.recruitment) ? row.recruitment[0] : row.recruitment;
         var key = filter.key === "id" ? row.recruitment_id : recruitment && recruitment[filter.key];
-        if (key) values.set(key, filter.key === "id" ? (recruitment && recruitment.title) || key : key);
+        if (key) values.set(key, filter.key === "id" ? (recruitment && recruitment.title) || key : String(key).toUpperCase());
       });
       select.replaceChildren(new Option("Semua " + filter.label.toLowerCase(), "semua"));
       values.forEach(function (label, value) { select.add(new Option(label, value)); });
       if (Array.from(select.options).some(function (option) { return option.value === selected; })) select.value = selected;
     });
+
     var searchTerm = document.getElementById("application-search").value.trim().toLowerCase();
     var statusFilter = document.getElementById("application-status-filter").value;
+    var waFilterEl = document.getElementById("application-wa-proof-filter");
+    var waFilter = waFilterEl ? waFilterEl.value : "semua";
     var pillarFilter = document.getElementById("application-pillar-filter").value;
     var programFilter = document.getElementById("application-program-filter").value;
     var recruitmentFilter = document.getElementById("application-recruitment-filter").value;
+
     var visibleRows = applicationRows.filter(function (row) {
       var recruitment = Array.isArray(row.recruitment) ? row.recruitment[0] : row.recruitment;
-      var haystack = [row.full_name, row.email, row.reference_code, row.regency, row.experience].join(" ").toLowerCase();
+      var info = resolveApplicationRow(row);
+      var haystack = [
+        row.full_name, row.email, row.reference_code, row.whatsapp, row.regency, row.province,
+        info.school, info.instagram, info.igTagged, row.interests, row.experience
+      ].join(" ").toLowerCase();
       return (!searchTerm || haystack.includes(searchTerm)) &&
         (statusFilter === "semua" || row.status === statusFilter) &&
+        (waFilter === "semua" || info.waStatus === waFilter) &&
         (pillarFilter === "semua" || (recruitment && recruitment.pillar_id === pillarFilter)) &&
         (programFilter === "semua" || (recruitment && recruitment.program_id === programFilter)) &&
         (recruitmentFilter === "semua" || row.recruitment_id === recruitmentFilter);
     });
+
     list.replaceChildren();
-    visibleRows.forEach(function (row) {
-      var recruitment = Array.isArray(row.recruitment) ? row.recruitment[0] : row.recruitment;
-      var meta = parseBatch1Meta(row.experience);
-      var item = node("article", null, "site-admin-item site-application-item");
-      var details = node("div", null, "site-admin-item-main");
-      details.appendChild(node("strong", row.full_name + " · " + row.reference_code));
-      if (recruitment) details.appendChild(node("p", recruitment.title + (row.created_at ? " · Daftar: " + formatWit(row.created_at) : "")));
-      details.appendChild(node("p", row.regency + ", " + row.province + " · " + row.activity + (meta.school ? " (" + meta.school + ")" : "") + " · usia " + row.age + " · " + (APPLICATION_STATUS[row.status] || row.status)));
-      details.appendChild(node("p", row.email + " · " + row.whatsapp));
-      if (meta.instagram || meta.twibbon) {
-        var socialLine = node("p");
-        if (meta.instagram) {
-          var handle = meta.instagram.replace(/^@+/, "");
-          socialLine.append("Instagram: ");
-          var igLink = node("a", "@" + handle);
-          igLink.href = "https://instagram.com/" + encodeURIComponent(handle);
-          igLink.target = "_blank";
-          igLink.rel = "noopener noreferrer";
-          socialLine.appendChild(igLink);
-        }
-        if (meta.twibbon) {
-          if (meta.instagram) socialLine.append(" · ");
-          socialLine.append("Twibbon: ");
-          if (/^https?:\/\//i.test(meta.twibbon)) {
-            var twLink = node("a", "Lihat postingan Twibbon ↗");
-            twLink.href = meta.twibbon;
-            twLink.target = "_blank";
-            twLink.rel = "noopener noreferrer";
-            socialLine.appendChild(twLink);
-          } else {
-            socialLine.append(meta.twibbon);
-          }
-        }
-        details.appendChild(socialLine);
-      }
-      if (meta.igFollowed || meta.igComment || meta.igTagged) {
-        var checks = [];
-        if (meta.igFollowed) checks.push("Follow 3 IG: " + meta.igFollowed);
-        if (meta.igComment) checks.push('Komen "Gass!!🔥": ' + meta.igComment);
-        if (meta.igTagged) checks.push("Tag 3 teman: " + meta.igTagged);
-        details.appendChild(node("p", "Verifikasi IG: " + checks.join(" · ")));
-      }
-      if (row.birth_date) details.appendChild(node("p", "Tanggal lahir: " + row.birth_date + " (usia dihitung saat mendaftar)"));
-      if (row.is_minor) {
-        var guardianRelation = { ayah: "Ayah", ibu: "Ibu", wali: "Wali" }[row.guardian_relationship] || "Wali";
-        details.appendChild(node("p", "Di bawah 18 tahun. " + guardianRelation + ": " + (row.guardian_name || "-") + " · " + (row.guardian_whatsapp || "-") + (row.guardian_email ? " · " + row.guardian_email : "") + (row.guardian_consent ? " · persetujuan tercatat" : " · persetujuan BELUM tercatat"), "application-guardian"));
-      }
-      var notificationStatus = { not_sent: "Belum terkirim / email belum dikonfigurasi", not_configured: "Belum terkirim / email belum dikonfigurasi", prepared: "Status pengiriman perlu diperiksa", queued: "Status pengiriman perlu diperiksa", failed: "Notifikasi email gagal terkirim", sent: "Notifikasi email terkirim" }[row.notification_status] || "Status email tidak diketahui";
-      details.appendChild(node("p", notificationStatus));
-      details.appendChild(node("p", "Minat: " + row.interests));
-      details.appendChild(node("p", "Motivasi: " + row.motivation));
-      details.appendChild(node("p", "Ketersediaan & Kerja Tim: " + row.availability));
-      if (row.skills) details.appendChild(node("p", "Keterampilan: " + row.skills));
-      if (meta.cleanExperience) details.appendChild(node("p", "Pengalaman organisasi: " + meta.cleanExperience));
-      if (meta.proofNote || (recruitment && recruitment.kind === "ambassador")) {
-        var proofWrap = node("div");
-        var proofBtn = node("button", "Lihat Screenshot Bukti Follow & Komen", "site-button site-button-outline");
-        proofBtn.type = "button";
-        proofBtn.style.marginTop = "0.35rem";
-        var proofStatus = node("span", "", "site-form-feedback");
-        proofStatus.style.marginLeft = "0.5rem";
-        var proofImg = document.createElement("img");
-        proofImg.alt = "Screenshot bukti follow dan komentar " + row.full_name;
-        proofImg.hidden = true;
-        proofImg.style.maxWidth = "340px";
-        proofImg.style.maxHeight = "420px";
-        proofImg.style.display = "block";
-        proofImg.style.marginTop = "0.5rem";
-        proofImg.style.borderRadius = "8px";
-        proofImg.style.border = "1px solid #d8b4fe";
-        var loadedProofUrl = "";
-        proofBtn.addEventListener("click", async function () {
-          if (loadedProofUrl) {
-            proofImg.hidden = !proofImg.hidden;
-            proofBtn.textContent = proofImg.hidden ? "Lihat Screenshot Bukti Follow & Komen" : "Sembunyikan Screenshot";
-            return;
-          }
-          proofBtn.disabled = true;
-          proofStatus.textContent = "Memuat gambar…";
-          try {
-            var res = await fetch("/api/admin?view=application_proof&reference=" + encodeURIComponent(row.reference_code), {
-              headers: { Authorization: "Bearer " + sessionToken() },
-              cache: "no-store"
-            });
-            if (!res.ok) throw new Error(res.status === 404 ? "Belum ada screenshot yang terunggah untuk pendaftar ini." : "Gagal memuat screenshot.");
-            var blob = await res.blob();
-            loadedProofUrl = URL.createObjectURL(blob);
-            proofImg.src = loadedProofUrl;
-            proofImg.hidden = false;
-            proofBtn.textContent = "Sembunyikan Screenshot";
-            proofStatus.textContent = "";
-          } catch (err) {
-            proofStatus.textContent = err.message;
-          } finally {
-            proofBtn.disabled = false;
-          }
-        });
-        proofWrap.append(proofBtn, proofStatus, proofImg);
-        details.appendChild(proofWrap);
-      }
-      if (row.internal_note) details.appendChild(node("p", "Catatan internal: " + row.internal_note));
-      var note = document.createElement("textarea");
-      note.rows = 2;
-      note.maxLength = 2000;
-      note.placeholder = "Catatan internal (opsional)";
-      note.value = row.internal_note || "";
-      details.appendChild(note);
-      var actions = node("div", null, "site-admin-actions");
-      ["reviewing", "accepted", "rejected"].forEach(function (status) {
-        if (["accepted", "rejected"].includes(row.status)) return;
-        if (status === "reviewing" && row.status === "under_review") return;
-        var button = node("button", { reviewing: "Tandai ditinjau", accepted: "Terima", rejected: "Tolak" }[status], status === "accepted" ? "site-button site-button-primary" : "site-button site-button-outline");
-        button.type = "button";
-        button.addEventListener("click", async function () {
-          try {
-            await adminRequest("/api/admin", { method: "PATCH", body: { action: "review_application", id: row.id, status, note: note.value } });
-            await refreshView("applications");
-          } catch (error) { setMessage(alert, error.message, "error"); }
-        });
-        actions.appendChild(button);
-      });
-      var message = "Halo " + row.full_name + ", kami menghubungi Anda terkait pendaftaran DDPE dengan referensi " + row.reference_code + ".";
-      var email = node("a", "Buka email");
-      email.href = "mailto:" + encodeURIComponent(row.email) + "?subject=" + encodeURIComponent("Informasi pendaftaran DDPE") + "&body=" + encodeURIComponent(message);
-      var phone = String(row.whatsapp || "").replace(/\D/g, "");
-      if (phone) {
-        var whatsapp = node("a", "Buka WhatsApp");
-        whatsapp.href = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
-        whatsapp.target = "_blank";
-        whatsapp.rel = "noopener noreferrer";
-        actions.append(email, whatsapp);
-      } else actions.append(email);
-      actions.appendChild(node("span", "Membuka aplikasi pesan tidak menandai pemberitahuan terkirim.", "site-form-feedback"));
-      item.append(details, actions);
-      list.appendChild(item);
+    if (!visibleRows.length) {
+      list.appendChild(node("p", applicationRows.length ? "Tidak ada pendaftar yang cocok dengan filter ini." : "Belum ada pendaftar pada cakupan izin Anda.", "rekap-empty"));
+      return;
+    }
+
+    var table = document.createElement("table");
+    table.className = "rekap-table";
+    var thead = document.createElement("thead");
+    var headRow = document.createElement("tr");
+    ["ID & Waktu", "Pendaftar & Program", "Kontak & Instagram", "Bukti Follow & Komen", "Seleksi", "Detail"].forEach(function (label) {
+      headRow.appendChild(node("th", label));
     });
-    if (!list.childElementCount) list.appendChild(node("p", applicationRows.length ? "Tidak ada pendaftar yang cocok dengan filter ini." : "Tidak ada pendaftar pada cakupan izin Anda."));
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    var tbody = document.createElement("tbody");
+    visibleRows.forEach(function (row) {
+      var rec = Array.isArray(row.recruitment) ? row.recruitment[0] : row.recruitment;
+      var info = resolveApplicationRow(row);
+      var tr = document.createElement("tr");
+
+      // Col 1: ID & Timestamp
+      var tdId = document.createElement("td");
+      tdId.appendChild(node("span", row.reference_code, "rekap-ref"));
+      tdId.appendChild(node("span", row.created_at ? formatWit(row.created_at) : "-", "rekap-sub"));
+      tr.appendChild(tdId);
+
+      // Col 2: Name, Pillar, School, Domisili
+      var tdWho = document.createElement("td");
+      tdWho.appendChild(node("strong", row.full_name));
+      var badges = node("div");
+      var pillarCode = rec && rec.pillar_id ? String(rec.pillar_id).toLowerCase() : "";
+      if (pillarCode) {
+        badges.appendChild(node("span", pillarCode.toUpperCase(), "rekap-pill rekap-pill-" + (pillarCode === "didpe" ? "didpe" : "dldpe")));
+      }
+      badges.appendChild(node("span", row.age + " thn", "rekap-pill rekap-pill-status"));
+      if (row.is_minor) badges.appendChild(node("span", "Izin Ortu <18", "rekap-pill rekap-pill-minor"));
+      tdWho.appendChild(badges);
+      if (info.school) tdWho.appendChild(node("span", info.school, "rekap-sub"));
+      tdWho.appendChild(node("span", (row.regency || "-") + ", " + (row.province || "-"), "rekap-sub"));
+      tr.appendChild(tdWho);
+
+      // Col 3: Contact & IG
+      var tdContact = document.createElement("td");
+      tdContact.appendChild(node("span", row.whatsapp || "-"));
+      tdContact.appendChild(node("span", row.email || "-", "rekap-sub"));
+      if (info.instagram) {
+        var igWrap = node("span", "", "rekap-sub");
+        var handle = info.instagram.replace(/^@+/, "");
+        var igA = node("a", "@" + handle);
+        igA.href = "https://instagram.com/" + encodeURIComponent(handle);
+        igA.target = "_blank";
+        igA.rel = "noopener noreferrer";
+        igWrap.append("IG: ", igA);
+        tdContact.appendChild(igWrap);
+      }
+      if (info.igTagged) {
+        tdContact.appendChild(node("span", "Tag: " + info.igTagged, "rekap-sub"));
+      }
+      tr.appendChild(tdContact);
+
+      // Col 4: Proof & WA status dropdown + Chat WA
+      var tdProof = document.createElement("td");
+      var proofBox = node("div", null, "rekap-proof-cell");
+      if (info.hasLegacyProof) {
+        var webRow = node("div", null, "rekap-inline-actions");
+        webRow.appendChild(node("span", "Ada Screenshot Web", "rekap-pill rekap-pill-web"));
+        var viewProofBtn = node("button", "Lihat", "site-button site-button-outline rekap-mini-btn");
+        viewProofBtn.type = "button";
+        viewProofBtn.addEventListener("click", function () { openApplicationDetail(row, true); });
+        webRow.appendChild(viewProofBtn);
+        proofBox.appendChild(webRow);
+      }
+      var hintEl = node("span", "", "rekap-save-hint");
+      var waSelect = makeWaProofSelect(row, hintEl);
+      proofBox.appendChild(waSelect);
+
+      var waActions = node("div", null, "rekap-inline-actions");
+      var waPhone = normalizeWaPhone(row.whatsapp);
+      if (waPhone) {
+        var waMsg = "Halo " + row.full_name + ", kami MinDDPE menghubungi Anda terkait pendaftaran Duta DDPE Batch 1 (ID: " + row.reference_code + ").";
+        var chatWa = node("a", "Chat WA ↗", "rekap-wa-link");
+        chatWa.href = "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(waMsg);
+        chatWa.target = "_blank";
+        chatWa.rel = "noopener noreferrer";
+        waActions.appendChild(chatWa);
+      }
+      waActions.appendChild(hintEl);
+      proofBox.appendChild(waActions);
+      tdProof.appendChild(proofBox);
+      tr.appendChild(tdProof);
+
+      // Col 5: Selection status
+      var tdStatus = document.createElement("td");
+      tdStatus.appendChild(node("span", APPLICATION_STATUS[row.status] || row.status, "rekap-pill rekap-pill-status"));
+      if (row.internal_note) tdStatus.appendChild(node("span", row.internal_note, "rekap-sub"));
+      tr.appendChild(tdStatus);
+
+      // Col 6: Detail button
+      var tdDetail = document.createElement("td");
+      var detailBtn = node("button", "Lihat Detail", "site-button site-button-outline rekap-mini-btn");
+      detailBtn.type = "button";
+      detailBtn.addEventListener("click", function () { openApplicationDetail(row, false); });
+      tdDetail.appendChild(detailBtn);
+      tr.appendChild(tdDetail);
+
+      tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+    list.appendChild(table);
   }
 
   function renderPartnerships(rows) {
@@ -670,7 +994,20 @@
       if (view === "articles") renderArticles(await adminRequest("/api/admin?view=articles"));
       if (view === "site_content") await window.DDPEContent.render(await adminRequest("/api/admin?view=site_content"));
       if (view === "recruitments") renderRecruitments((await adminRequest("/api/admin?view=recruitments")).recruitments);
-      if (view === "applications") renderApplications((await adminRequest("/api/admin?view=applications")).applications);
+      if (view === "applications") {
+        applicationsLoadError = "";
+        setApplicationsBanner("Memuat data pendaftar langsung dari database DDPE…", "", false);
+        try {
+          var appResult = await adminRequest("/api/admin?view=applications");
+          setApplicationsBanner("", "", false);
+          renderApplications(appResult.applications || []);
+        } catch (appErr) {
+          applicationsLoadError = appErr.message || "Gagal memuat data pendaftar dari server.";
+          setApplicationsBanner("Gagal memuat data pendaftar dari database: " + applicationsLoadError + " (Data tidak ditampilkan sebagai 0).", "error", true);
+          renderApplications([]);
+          throw appErr;
+        }
+      }
       if (view === "partnerships" && window.DDPEPartners) await window.DDPEPartners.render(has("partnership_reviewer") ? (await adminRequest("/api/admin?view=partnerships")).inquiries : null, renderPartnerships);
       else if (view === "partnerships") renderPartnerships((await adminRequest("/api/admin?view=partnerships")).inquiries);
       if (view === "permissions") await renderPermissionsView();
@@ -833,9 +1170,11 @@
   document.querySelectorAll("[data-refresh]").forEach(function (button) {
     button.addEventListener("click", function () { refreshView(button.dataset.refresh); });
   });
-  ["application-search", "application-status-filter", "application-pillar-filter", "application-program-filter", "application-recruitment-filter"].forEach(function (id) {
-    document.getElementById(id).addEventListener("input", function () { renderApplications(applicationRows); });
-    document.getElementById(id).addEventListener("change", function () { renderApplications(applicationRows); });
+  ["application-search", "application-status-filter", "application-wa-proof-filter", "application-pillar-filter", "application-program-filter", "application-recruitment-filter"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", function () { renderApplications(applicationRows); });
+    el.addEventListener("change", function () { renderApplications(applicationRows); });
   });
 
   loginForm.addEventListener("submit", async function (event) {
@@ -1022,6 +1361,10 @@
   });
 
   document.getElementById("export-applications").addEventListener("click", async function () {
+    var exportBtn = this;
+    var originalLabel = exportBtn.textContent;
+    exportBtn.disabled = true;
+    exportBtn.textContent = "Menyiapkan CSV…";
     try {
       var response = await fetch("/api/admin?view=applications&format=csv", { headers: { Authorization: "Bearer " + sessionToken() }, cache: "no-store" });
       if (!response.ok) throw new Error("Ekspor ditolak atau gagal. Pastikan izin ekspor masih aktif.");
@@ -1029,10 +1372,12 @@
       var url = URL.createObjectURL(blob);
       var link = document.createElement("a");
       link.href = url;
-      link.download = "ddpe-lamaran.csv";
+      link.download = "ddpe-rekap-pendaftar.csv";
       link.click();
       URL.revokeObjectURL(url);
+      setMessage(alert, "Rekap lengkap CSV (UTF-8) berhasil diunduh langsung dari database.", "success");
     } catch (error) { setMessage(alert, error.message, "error"); }
+    finally { exportBtn.disabled = false; exportBtn.textContent = originalLabel; }
   });
 
   document.querySelector('[name="scope_type"]').addEventListener("change", function () {

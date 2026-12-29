@@ -484,3 +484,226 @@
   .dashboard-body .partner-row { grid-template-columns: 1fr; }
   .dashboard-body .dash-tabs button { flex: 1; padding: 0 8px; }
 }
+
+/* ---------- Rekap Pendaftar Batch 1 (Tabel, Filter WA, Detail Lengkap) ---------- */
+.dashboard-body .rekap-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.dashboard-body .rekap-stat {
+  padding: 14px 16px;
+  border: 1px solid var(--d-line);
+  background: var(--d-white);
+}
+.dashboard-body .rekap-stat strong {
+  display: block;
+  font: 700 1.45rem/1.15 var(--d-serif);
+  color: var(--d-ink);
+}
+.dashboard-body .rekap-stat span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--d-muted);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.dashboard-body .rekap-state-banner {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border-left: 4px solid var(--d-gold);
+  background: var(--d-white);
+  color: var(--d-ink);
+  font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dashboard-body .rekap-state-banner[data-state="error"] {
+  border-left-color: var(--d-error);
+  background: #fbf0ee;
+  color: var(--d-error);
+}
+.dashboard-body .rekap-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--d-line);
+  background: var(--d-white);
+}
+.dashboard-body .rekap-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 880px;
+}
+.dashboard-body .rekap-table th {
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 2px solid var(--d-line);
+  background: var(--d-paper);
+  color: var(--d-ink);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  white-space: nowrap;
+}
+.dashboard-body .rekap-table td {
+  padding: 14px;
+  border-bottom: 1px solid var(--d-line);
+  vertical-align: top;
+  line-height: 1.45;
+}
+.dashboard-body .rekap-table tr:last-child td { border-bottom: 0; }
+.dashboard-body .rekap-ref {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--d-purple);
+}
+.dashboard-body .rekap-sub {
+  display: block;
+  margin-top: 3px;
+  color: var(--d-muted);
+  font-size: 12.5px;
+}
+.dashboard-body .rekap-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid currentColor;
+  margin: 2px 4px 2px 0;
+}
+.dashboard-body .rekap-pill-dldpe { color: #5b21b6; background: #f5f3ff; }
+.dashboard-body .rekap-pill-didpe { color: #065f46; background: #ecfdf5; }
+.dashboard-body .rekap-pill-minor { color: #92400e; background: #fef3c7; }
+.dashboard-body .rekap-pill-web { color: #1d4ed8; background: #eff6ff; }
+.dashboard-body .rekap-pill-status { color: var(--d-ink); background: var(--d-paper); }
+.dashboard-body .rekap-proof-cell {
+  display: grid;
+  gap: 8px;
+  min-width: 195px;
+}
+.dashboard-body .rekap-wa-select {
+  min-height: 36px !important;
+  padding: 6px 8px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+.dashboard-body .rekap-wa-select[data-wa-status="diterima_wa"] { border-color: #16a34a; background: #f0fdf4; color: #166534; }
+.dashboard-body .rekap-wa-select[data-wa-status="perlu_dilengkapi"] { border-color: #d97706; background: #fffbeb; color: #92400e; }
+.dashboard-body .rekap-wa-select[data-wa-status="ada_screenshot_web"] { border-color: #2563eb; background: #eff6ff; color: #1e40af; }
+.dashboard-body .rekap-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.dashboard-body .rekap-wa-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 2px;
+  background: #16a34a;
+  color: #fff !important;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.dashboard-body .rekap-wa-link:hover { background: #15803d; }
+.dashboard-body .rekap-mini-btn {
+  min-height: 34px !important;
+  padding: 0 11px !important;
+  font-size: 12.5px !important;
+}
+.dashboard-body .rekap-save-hint {
+  font-size: 12px;
+  color: var(--d-success);
+  font-weight: 600;
+}
+.dashboard-body .rekap-save-hint[data-state="error"] { color: var(--d-error); }
+.dashboard-body .rekap-empty {
+  padding: 24px 18px;
+  margin: 0;
+  color: var(--d-muted);
+}
+
+/* Detail Modal */
+.dashboard-body .rekap-detail-dialog {
+  width: min(860px, 95vw);
+  max-height: 90dvh;
+  padding: 0;
+  border: 1px solid var(--d-line);
+  background: var(--d-white);
+  color: var(--d-ink);
+}
+.dashboard-body .rekap-detail-dialog::backdrop { background: rgb(22 32 58 / 60%); }
+.dashboard-body .rekap-detail-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--d-line);
+  background: var(--d-paper);
+}
+.dashboard-body .rekap-detail-head h3 { margin: 4px 0 0; font: 600 1.35rem/1.25 var(--d-serif); }
+.dashboard-body .rekap-detail-body {
+  padding: 22px 24px 28px;
+  display: grid;
+  gap: 18px;
+}
+.dashboard-body .rekap-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 18px;
+}
+.dashboard-body .rekap-kv {
+  padding: 10px 12px;
+  border: 1px solid var(--d-line);
+  background: var(--d-paper);
+}
+.dashboard-body .rekap-kv dt {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--d-muted);
+  margin-bottom: 4px;
+}
+.dashboard-body .rekap-kv dd {
+  margin: 0;
+  font-size: 14px;
+  color: var(--d-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dashboard-body .rekap-detail-section {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--d-line);
+}
+.dashboard-body .rekap-detail-section h4 {
+  margin: 0;
+  font: 600 1.05rem/1.3 var(--d-serif);
+}
+.dashboard-body .rekap-proof-img {
+  max-width: 100%;
+  max-height: 460px;
+  border: 1px solid var(--d-line);
+  border-radius: 4px;
+  display: block;
+}
