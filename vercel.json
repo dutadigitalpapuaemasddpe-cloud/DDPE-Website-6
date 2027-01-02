@@ -15,6 +15,11 @@
       "source": "/tulis-berita.html",
       "destination": "/dashboard.html",
       "permanent": true
+    },
+    {
+      "source": "/id/:kode",
+      "destination": "https://app.ddpe.my.id/id/:kode",
+      "permanent": false
     }
   ],
   "rewrites": [
